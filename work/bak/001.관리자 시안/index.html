@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>APFS 보험설계 관리자 · 시안</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+    <style>
+      :root {
+        --bg: #f4f6f2;
+        --surface: #ffffff;
+        --text: #14201a;
+        --text-2: #4d5a52;
+        --text-3: #87938b;
+        --line: rgba(20, 32, 26, 0.08);
+        --brand: #1f6b4a;
+        --brand-soft: #e4f1e9;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-width: 1280px;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
+        letter-spacing: -0.01em;
+      }
+      .wrap {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 56px 40px 72px;
+      }
+      header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 40px;
+        margin-bottom: 36px;
+      }
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: var(--brand-soft);
+        color: var(--brand);
+        font-size: 13px;
+        font-weight: 650;
+      }
+      h1 {
+        margin: 14px 0 8px;
+        font-size: 34px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+      }
+      header p {
+        margin: 0;
+        color: var(--text-2);
+        font-size: 15.5px;
+        line-height: 1.6;
+      }
+      .roles {
+        display: flex;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+      .role {
+        padding: 12px 16px;
+        border-radius: 14px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        font-size: 13px;
+        color: var(--text-2);
+        line-height: 1.5;
+      }
+      .role b {
+        display: block;
+        color: var(--text);
+        font-size: 14px;
+      }
+      main {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+      }
+      .card {
+        display: flex;
+        flex-direction: column;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        overflow: hidden;
+        color: inherit;
+        text-decoration: none;
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+      .card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 18px 40px -18px rgba(20, 50, 35, 0.35);
+      }
+      .thumb {
+        position: relative;
+        height: 200px;
+        padding: 20px;
+        display: flex;
+        gap: 10px;
+      }
+      .thumb .no {
+        position: absolute;
+        top: 16px;
+        right: 18px;
+        font-size: 44px;
+        font-weight: 850;
+        opacity: 0.18;
+      }
+      .body {
+        padding: 22px 24px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        flex: 1;
+      }
+      .body h2 {
+        margin: 0;
+        font-size: 19px;
+        font-weight: 750;
+      }
+      .body p {
+        margin: 0;
+        color: var(--text-2);
+        font-size: 14px;
+        line-height: 1.65;
+        flex: 1;
+      }
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .tags span {
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #f0f2ee;
+        color: var(--text-2);
+        font-size: 12px;
+        font-weight: 550;
+      }
+      .go {
+        margin-top: 6px;
+        font-size: 14px;
+        font-weight: 650;
+        color: var(--brand);
+      }
+
+      /* 썸네일: 각 시안의 레이아웃을 추상화한 미니 그림 */
+      .t1 {
+        background: #f6f8f5;
+      }
+      .t1 .side {
+        width: 34px;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      }
+      .t1 .grid {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr;
+        grid-template-rows: 1fr 1fr;
+        gap: 8px;
+      }
+      .t1 .grid i {
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      }
+      .t1 .grid i:first-child {
+        grid-row: span 2;
+        background: linear-gradient(135deg, #1f6b4a, #4caf7a);
+      }
+      .t1 .grid i:nth-child(4) {
+        grid-column: span 2;
+      }
+
+      .t2 {
+        background: #0b0f14;
+      }
+      .t2 .side {
+        width: 54px;
+        border-right: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .t2 .main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .t2 .focus {
+        height: 46px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: inset 0 -2px 0 #6ee7b7;
+        background: #111821;
+      }
+      .t2 .row {
+        flex: 1;
+        display: flex;
+        gap: 8px;
+      }
+      .t2 .row i {
+        flex: 1;
+        border-radius: 10px;
+        background: #111821;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .t2 .no {
+        color: #fff;
+      }
+
+      .t3 {
+        background: #fbf8f3;
+        flex-direction: column;
+      }
+      .t3 .nav {
+        display: flex;
+        gap: 6px;
+      }
+      .t3 .nav i {
+        width: 44px;
+        height: 12px;
+        border-radius: 999px;
+        background: #e9e3d8;
+      }
+      .t3 .nav i:first-child {
+        background: #2f8a5b;
+      }
+      .t3 .band {
+        height: 70px;
+        border-radius: 14px;
+        background: linear-gradient(120deg, #2f8a5b, #8cc56f);
+      }
+      .t3 .row {
+        flex: 1;
+        display: flex;
+        gap: 8px;
+      }
+      .t3 .row i {
+        flex: 1;
+        border-radius: 12px;
+        background: #fff;
+      }
+
+      .t4 {
+        background:
+          radial-gradient(circle at 20% 20%, #cfe9ff 0, transparent 55%),
+          radial-gradient(circle at 80% 80%, #f6e7c1 0, transparent 55%),
+          linear-gradient(160deg, #dff1fb, #dff3e6 55%, #f7ecd2);
+      }
+      .t4 .dock {
+        width: 30px;
+        margin: 20px 0;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.8);
+      }
+      .t4 .main {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: 8px;
+      }
+      .t4 .main i {
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.55);
+        border: 1px solid rgba(255, 255, 255, 0.85);
+      }
+      .t4 .main i:first-child {
+        grid-row: span 2;
+      }
+
+      .t5 {
+        background: #fff;
+      }
+      .t5 .side {
+        width: 70px;
+        background: #f7f6f3;
+        border-radius: 8px;
+        padding: 10px 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .t5 .side i {
+        height: 6px;
+        border-radius: 3px;
+        background: #dedad2;
+      }
+      .t5 .side i:first-child {
+        height: 14px;
+        background: #1f6b4a;
+      }
+      .t5 .main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 4px 0;
+      }
+      .t5 .main b {
+        width: 50%;
+        height: 14px;
+        border-radius: 4px;
+        background: #2b2a27;
+      }
+      .t5 .main i {
+        height: 8px;
+        border-radius: 3px;
+        background: #ece9e3;
+      }
+      .t5 .main i:nth-child(3n) {
+        width: 70%;
+      }
+
+      .note {
+        grid-column: span 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 10px;
+        padding: 28px;
+        border-radius: 24px;
+        border: 1.5px dashed rgba(31, 107, 74, 0.3);
+        color: var(--text-2);
+        font-size: 14px;
+        line-height: 1.7;
+      }
+      .note strong {
+        color: var(--text);
+        font-size: 15px;
+      }
+      .note ul {
+        margin: 0;
+        padding-left: 18px;
+      }
+      footer {
+        margin-top: 40px;
+        color: var(--text-3);
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div>
+          <span class="eyebrow">농업정책보험금융원 · 관리자 사이트 시안</span>
+          <h1>APFS 보험설계 관리자</h1>
+          <p>
+            설계사가 농업인 고객을 만나 보험 가입까지 진행하는 서비스의 관리자 사이트입니다.<br />
+            각 시안에서 역할을 바꿔 보면, 들어온 사람마다 자기 화면이 어떻게 달라지는지 확인할 수 있습니다.
+          </p>
+        </div>
+        <div class="roles">
+          <div class="role"><b>시스템관리자</b>설정 · 권한 · 전체 현황</div>
+          <div class="role"><b>업무관리자</b>소속 설계사 실적 · 승인</div>
+          <div class="role"><b>설계사</b>내 고객 · 내 실적</div>
+        </div>
+      </header>
+
+      <main>
+        <a class="card" href="1번시안/index.html">
+          <div class="thumb t1">
+            <div class="side"></div>
+            <div class="grid"><i></i><i></i><i></i><i></i></div>
+            <span class="no">01</span>
+          </div>
+          <div class="body">
+            <h2>1번 · 그린 벤토</h2>
+            <p>
+              밝은 바탕에 크기가 다른 카드를 타일처럼 배치했습니다. 가장 큰 카드에 내 이름과 오늘 할 일을 담아 첫
+              화면에서 바로 눈에 들어옵니다.
+            </p>
+            <div class="tags"><span>라이트</span><span>벤토 그리드</span><span>차분함</span></div>
+            <span class="go">시안 보기 →</span>
+          </div>
+        </a>
+
+        <a class="card" href="2번시안/index.html">
+          <div class="thumb t2">
+            <div class="side"></div>
+            <div class="main">
+              <div class="focus"></div>
+              <div class="row"><i></i><i></i><i></i></div>
+            </div>
+            <span class="no">02</span>
+          </div>
+          <div class="body">
+            <h2>2번 · 미드나잇 포커스</h2>
+            <p>
+              어두운 화면에 역할별 포인트 색을 입혔습니다. 맨 위 'My Focus'에 내 핵심 숫자 3개를 두고, Ctrl+K로 어느
+              화면이든 바로 이동합니다.
+            </p>
+            <div class="tags"><span>다크</span><span>커맨드 팔레트</span><span>데이터 중심</span></div>
+            <span class="go">시안 보기 →</span>
+          </div>
+        </a>
+
+        <a class="card" href="3번시안/index.html">
+          <div class="thumb t3">
+            <div class="nav"><i></i><i></i><i></i><i></i></div>
+            <div class="band"></div>
+            <div class="row"><i></i><i></i><i></i></div>
+            <span class="no">03</span>
+          </div>
+          <div class="body">
+            <h2>3번 · 마이 스페이스</h2>
+            <p>
+              역할마다 사이트 전체 색이 바뀝니다. 상단의 넓은 개인 헤더에 이름과 핵심 숫자를 크게 보여 줘, 화면만 봐도
+              누구의 공간인지 알 수 있습니다.
+            </p>
+            <div class="tags"><span>상단 메뉴</span><span>역할별 테마색</span><span>브리핑형</span></div>
+            <span class="go">시안 보기 →</span>
+          </div>
+        </a>
+
+        <a class="card" href="4번시안/index.html">
+          <div class="thumb t4">
+            <div class="dock"></div>
+            <div class="main"><i></i><i></i><i></i></div>
+            <span class="no">04</span>
+          </div>
+          <div class="body">
+            <h2>4번 · 글라스 필드</h2>
+            <p>
+              하늘과 들판을 닮은 그라데이션 위에 반투명 유리 패널을 띄웠습니다. 기상·재해 특보와 판매 캘린더로 농업
+              보험다운 색을 냈습니다.
+            </p>
+            <div class="tags"><span>글래스모피즘</span><span>플로팅 독</span><span>농업 아이덴티티</span></div>
+            <span class="go">시안 보기 →</span>
+          </div>
+        </a>
+
+        <a class="card" href="5번시안/index.html">
+          <div class="thumb t5">
+            <div class="side"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="main"><b></b><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <span class="no">05</span>
+          </div>
+          <div class="body">
+            <h2>5번 · 워크스페이스</h2>
+            <p>
+              노션처럼 담백한 작업 공간입니다. '내 홈'의 위젯을 직접 넣고 빼며, 상세 정보는 오른쪽에서 밀려 나오는
+              패널로 봅니다.
+            </p>
+            <div class="tags"><span>미니멀</span><span>홈 위젯 편집</span><span>활동 피드</span></div>
+            <span class="go">시안 보기 →</span>
+          </div>
+        </a>
+
+        <div class="note">
+          <strong>보는 방법</strong>
+          <ul>
+            <li>PC 화면(1440px 이상) 기준입니다.</li>
+            <li>시안마다 역할 전환 버튼이 있습니다. 시스템관리자 · 업무관리자 · 설계사로 바꿔 보세요.</li>
+            <li>각 시안의 '← 시안 목록'을 누르면 이 화면으로 돌아옵니다.</li>
+            <li>숫자와 이름은 모두 예시 데이터입니다.</li>
+          </ul>
+        </div>
+      </main>
+
+      <footer>2026-12-01 · 관리자 사이트 디자인 시안</footer>
+    </div>
+  </body>
+</html>

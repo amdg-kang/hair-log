@@ -1,0 +1,15 @@
+// 워크스페이스 개발에 필요한 VS Code 확장 추천 설정
+
+{
+  // 다른 개발 환경에서도 편집·실행에 필요한 확장을 안내한다.
+  "recommendations": [
+    // 프론트 소스와 웹 설정 파일의 저장 포맷 적용
+    "esbenp.prettier-vscode",
+
+    // 프론트 소스의 린트(oxlint) 검사. 입력하는 동안 문제를 표시하고 저장할 때 자동으로 고친다
+    "oxc.oxc-vscode",
+
+    // 실행 스크립트의 PowerShell 문법 검사와 포맷 적용
+    "ms-vscode.powershell"
+  ]
+}

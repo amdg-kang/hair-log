@@ -1,0 +1,947 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>시안 002 — 로딩 표시</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"
+    />
+    <style>
+      /* ───────── 디자인 토큰 (001 시안과 같은 값) ───────── */
+      :root {
+        --bg: #f4f5fa;
+        --surface: #ffffff;
+        --surface-2: #f7f8fb;
+        --line: #e8eaf1;
+        --line-strong: #d8dbe6;
+        --text: #161a2e;
+        --text-2: #555c75;
+        --text-3: #9098ae;
+        --primary: #5160f0;
+        --primary-600: #4150e0;
+        --primary-soft: #eef0ff;
+        --primary-ink: #2f3bb8;
+        --mint-soft: #e4f6f1;
+        --mint-ink: #0b8a71;
+        --rose-soft: #fdecee;
+        --rose-ink: #cf3349;
+        --r-xl: 22px;
+        --r-md: 11px;
+        --shadow-sm: 0 1px 2px rgba(22, 26, 46, 0.04);
+        --shadow-md:
+          0 8px 24px -10px rgba(40, 48, 110, 0.16),
+          0 2px 6px rgba(22, 26, 46, 0.04);
+        --shadow-lg: 0 28px 70px -18px rgba(30, 36, 90, 0.32);
+        --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--text);
+        font-family:
+          "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+        letter-spacing: -0.01em;
+        -webkit-font-smoothing: antialiased;
+        background:
+          radial-gradient(
+            1100px 460px at 85% -140px,
+            rgba(81, 96, 240, 0.08),
+            transparent 70%
+          ),
+          var(--bg);
+        background-attachment: fixed;
+      }
+
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+      }
+
+      /* ───────── 화면 틀 (001 시안을 단순하게 옮긴 것) ───────── */
+      .app {
+        display: grid;
+        grid-template-columns: 232px minmax(0, 1fr);
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        margin: 14px 0 14px 14px;
+        padding: 18px 12px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--r-xl);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .brand {
+        padding: 0 8px 16px;
+        font-size: 16px;
+        font-weight: 750;
+      }
+
+      .brand small {
+        margin-left: 6px;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: var(--primary-soft);
+        color: var(--primary-ink);
+        font-size: 11px;
+        font-weight: 650;
+      }
+
+      .nav-group {
+        padding: 12px 8px 6px;
+        color: var(--text-3);
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .nav-item {
+        display: block;
+        width: 100%;
+        padding: 9px 10px;
+        border: 0;
+        border-radius: var(--r-md);
+        background: none;
+        color: var(--text-2);
+        text-align: left;
+        font-weight: 550;
+      }
+
+      .nav-item:hover {
+        background: var(--surface-2);
+      }
+
+      .nav-item.on {
+        background: var(--primary-soft);
+        color: var(--primary-ink);
+        font-weight: 650;
+      }
+
+      .main {
+        padding: 0 24px 140px;
+        min-width: 0;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        height: 62px;
+        color: var(--text-3);
+        font-size: 13px;
+      }
+
+      .topbar b {
+        color: var(--text);
+        font-weight: 650;
+      }
+
+      .page-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 6px 0 18px;
+      }
+
+      .page-head h1 {
+        font-size: 25px;
+        font-weight: 750;
+        letter-spacing: -0.03em;
+      }
+
+      .page-head p {
+        margin-top: 2px;
+        color: var(--text-2);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+        gap: 18px;
+        align-items: start;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--r-xl);
+        box-shadow: var(--shadow-sm);
+        padding: 20px;
+        min-width: 0;
+      }
+
+      .card h2 {
+        margin-bottom: 14px;
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      .search {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+
+      .input {
+        height: 40px;
+        width: 100%;
+        padding: 0 12px;
+        border-radius: var(--r-md);
+        border: 1px solid var(--line);
+        background: var(--surface);
+        outline: 0;
+      }
+
+      .input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(81, 96, 240, 0.12);
+      }
+
+      .field {
+        display: grid;
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+
+      .field > span {
+        color: var(--text-2);
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 38px;
+        padding: 0 14px;
+        border-radius: var(--r-md);
+        border: 1px solid transparent;
+        font-weight: 600;
+        font-size: 13.5px;
+        white-space: nowrap;
+        transition:
+          background 0.15s,
+          border-color 0.15s;
+      }
+
+      .btn:active {
+        transform: translateY(1px);
+      }
+
+      .btn-primary {
+        background: var(--primary);
+        color: #fff;
+        box-shadow: 0 6px 16px -7px rgba(81, 96, 240, 0.65);
+      }
+
+      .btn-primary:hover {
+        background: var(--primary-600);
+      }
+
+      .btn-ghost {
+        background: var(--surface);
+        border-color: var(--line);
+        color: var(--text-2);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .btn-ghost:hover {
+        border-color: var(--line-strong);
+        color: var(--text);
+      }
+
+      .btn-danger {
+        background: var(--surface);
+        border-color: var(--line);
+        color: var(--rose-ink);
+      }
+
+      .btn-danger:hover {
+        background: var(--rose-soft);
+        border-color: transparent;
+      }
+
+      .actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 18px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--line);
+        color: var(--text-3);
+        font-size: 12.5px;
+        font-weight: 650;
+        text-align: left;
+      }
+
+      td {
+        padding: 12px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      tbody tr {
+        cursor: pointer;
+      }
+
+      tbody tr:hover {
+        background: var(--surface-2);
+      }
+
+      tbody tr.on {
+        background: var(--primary-soft);
+      }
+
+      .badge {
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .badge.ok {
+        background: var(--mint-soft);
+        color: var(--mint-ink);
+      }
+
+      .badge.stop {
+        background: var(--rose-soft);
+        color: var(--rose-ink);
+      }
+
+      .empty {
+        padding: 36px 0;
+        color: var(--text-3);
+        text-align: center;
+      }
+
+      /* ───────── ① 상단 진행 바 (조회) ───────── */
+      .progress {
+        position: fixed;
+        inset: 0 0 auto 0;
+        z-index: 100;
+        height: 3px;
+        pointer-events: none; /* 화면을 잠그지 않는다 */
+        opacity: 0;
+        transition: opacity 0.25s 0.15s;
+      }
+
+      .progress.on {
+        opacity: 1;
+        transition: none;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: var(--primary);
+        border-radius: 0 3px 3px 0;
+        box-shadow: 0 0 10px rgba(81, 96, 240, 0.7);
+        transform-origin: left;
+        transform: scaleX(0);
+        transition: transform 0.2s ease-out;
+      }
+
+      /* ───────── ② 가운데 스피너 (저장·수정·삭제) ───────── */
+      .lock {
+        position: fixed;
+        inset: 0;
+        z-index: 110;
+        display: none;
+        place-items: center;
+      }
+
+      /* 시작 즉시: 보이지 않지만 클릭을 막는다 */
+      .lock.blocking {
+        display: grid;
+      }
+
+      /* 0.2초 뒤에도 안 끝났을 때: 어두운 배경과 카드를 보여준다 */
+      .lock.visible {
+        background: rgba(22, 26, 46, 0.3);
+        backdrop-filter: blur(3px);
+        -webkit-backdrop-filter: blur(3px);
+        animation: fade 0.15s;
+      }
+
+      .lock-card {
+        display: none;
+        min-width: 112px;
+        max-width: calc(100% - 32px);
+        padding: 26px 34px;
+        background: var(--surface);
+        border-radius: 20px;
+        box-shadow: var(--shadow-lg);
+        text-align: center;
+        animation: pop 0.22s var(--ease);
+      }
+
+      .lock.visible .lock-card {
+        display: block;
+      }
+
+      .spinner {
+        display: block;
+        width: 32px;
+        height: 32px;
+        margin: 0 auto;
+        fill: none;
+        stroke: var(--primary);
+        stroke-width: 2.2;
+        stroke-linecap: round;
+        animation: spin 0.8s linear infinite;
+      }
+
+      .lock-message {
+        margin-top: 14px;
+        color: var(--text-2);
+        font-weight: 550;
+      }
+
+      .lock-message:empty {
+        display: none;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes fade {
+        from {
+          opacity: 0;
+        }
+      }
+
+      @keyframes pop {
+        from {
+          opacity: 0;
+          transform: translateY(-8px) scale(0.98);
+        }
+      }
+
+      /* ───────── 토스트 (저장 결과 확인용) ───────── */
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 28px;
+        z-index: 90;
+        padding: 11px 18px;
+        border-radius: 999px;
+        background: var(--text);
+        color: #fff;
+        font-weight: 600;
+        box-shadow: var(--shadow-md);
+        transform: translate(-50%, 20px);
+        opacity: 0;
+        transition:
+          transform 0.25s var(--ease),
+          opacity 0.25s;
+        pointer-events: none;
+      }
+
+      .toast.on {
+        transform: translate(-50%, 0);
+        opacity: 1;
+      }
+
+      /* ───────── 시안 조작 패널 (실제 화면에는 없음) ───────── */
+      .panel {
+        position: fixed;
+        right: 18px;
+        bottom: 18px;
+        z-index: 80;
+        width: 300px;
+        padding: 14px 16px 16px;
+        background: #fffdf5;
+        border: 1.5px dashed #d9b95c;
+        border-radius: 16px;
+        box-shadow: var(--shadow-md);
+        font-size: 13px;
+      }
+
+      .panel-title {
+        margin-bottom: 10px;
+        color: #8a6a12;
+        font-weight: 700;
+      }
+
+      .panel-row {
+        margin-bottom: 10px;
+      }
+
+      .panel-row > span {
+        display: block;
+        margin-bottom: 5px;
+        color: var(--text-2);
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .seg {
+        display: flex;
+        padding: 3px;
+        border-radius: 10px;
+        background: #f2ecd9;
+      }
+
+      .seg button {
+        flex: 1;
+        padding: 6px 4px;
+        border: 0;
+        border-radius: 8px;
+        background: none;
+        color: var(--text-2);
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+
+      .seg button.on {
+        background: #fff;
+        color: var(--text);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .panel .btn {
+        width: 100%;
+        height: 34px;
+      }
+
+      .panel-log {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px dashed #e3d3a0;
+        color: var(--text-2);
+        font-size: 12.5px;
+        min-height: 48px;
+      }
+
+      @media (max-width: 900px) {
+        .app {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .sidebar {
+          display: none;
+        }
+
+        .grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ① 상단 진행 바 -->
+    <div class="progress" id="progress"><div class="progress-fill" id="progressFill"></div></div>
+
+    <!-- 실제 화면 -->
+    <div class="app" id="app">
+      <aside class="sidebar">
+        <div class="brand">AWS admin <small>LOCAL</small></div>
+        <div class="nav-group">회원</div>
+        <button class="nav-item on" data-nav>회원 목록</button>
+        <button class="nav-item" data-nav>탈퇴 회원</button>
+        <div class="nav-group">권한</div>
+        <button class="nav-item" data-nav>역할별 권한</button>
+        <button class="nav-item" data-nav>메뉴 관리</button>
+        <div class="nav-group">시스템</div>
+        <button class="nav-item" data-nav>공통코드</button>
+      </aside>
+
+      <main class="main">
+        <div class="topbar">회원 &nbsp;›&nbsp; <b>회원 목록</b></div>
+
+        <div class="page-head">
+          <div>
+            <h1>회원 목록</h1>
+            <p>검색은 조회, 저장과 삭제는 변경 요청입니다. 눌러서 로딩 표시를 비교해 보세요.</p>
+          </div>
+        </div>
+
+        <div class="grid">
+          <section class="card">
+            <h2>조회 (GET)</h2>
+            <div class="search">
+              <input class="input" id="keyword" placeholder="이름으로 검색" />
+              <button class="btn btn-primary" id="searchButton">검색</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>번호</th>
+                  <th>이름</th>
+                  <th>상태</th>
+                  <th>최근 접속</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+            <div class="empty" id="empty" hidden>검색 결과가 없습니다.</div>
+          </section>
+
+          <section class="card">
+            <h2>저장·삭제 (POST / DELETE)</h2>
+            <label class="field">
+              <span>회원 번호</span>
+              <input class="input" id="memberNo" readonly />
+            </label>
+            <label class="field">
+              <span>이름</span>
+              <input class="input" id="memberNm" />
+            </label>
+            <div class="actions">
+              <button class="btn btn-danger" id="deleteButton">삭제</button>
+              <button class="btn btn-primary" id="saveButton">저장</button>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- ② 가운데 스피너 -->
+    <div class="lock" id="lock">
+      <div class="lock-card" role="status">
+        <svg class="spinner" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+        </svg>
+        <p class="lock-message" id="lockMessage"></p>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <!-- 시안 조작 패널 -->
+    <aside class="panel">
+      <div class="panel-title">시안 조작 패널 (실제 화면에는 없음)</div>
+
+      <div class="panel-row">
+        <span>서버 응답 시간</span>
+        <div class="seg" data-option="duration">
+          <button data-value="100">0.1초</button>
+          <button data-value="1000" class="on">1초</button>
+          <button data-value="3000">3초</button>
+        </div>
+      </div>
+
+      <div class="panel-row">
+        <span>조회할 때 로딩 표시</span>
+        <div class="seg" data-option="getMode">
+          <button data-value="lock" class="on">전체 잠금 (확정)</button>
+          <button data-value="bar">상단 진행 바 (비교용)</button>
+        </div>
+      </div>
+
+      <div class="panel-row">
+        <span>저장할 때 메시지</span>
+        <div class="seg" data-option="message">
+          <button data-value="" class="on">없음</button>
+          <button data-value="저장 중입니다.">"저장 중입니다."</button>
+        </div>
+      </div>
+
+      <button class="btn btn-ghost" id="multiButton">조회 3개 동시에 (0.5 / 1.5 / 2.5초)</button>
+
+      <div class="panel-log" id="log">버튼을 누르면 여기에 어떤 표시가 쓰였는지 나옵니다.</div>
+    </aside>
+
+    <script>
+      /* ───────── 시안 조작 값 ───────── */
+      const option = { duration: 1000, getMode: "lock", message: "" };
+
+      /** 로딩 표시를 늦게 보여주는 시간. 이보다 빨리 끝나면 아무것도 보이지 않는다 */
+      const SHOW_DELAY = 200;
+      /** 마지막 작업이 끝난 뒤 닫기까지의 시간. 연달아 오는 요청 사이에 깜빡이지 않게 한다 */
+      const HIDE_DELAY = 150;
+
+      const app = document.getElementById("app");
+      const logElement = document.getElementById("log");
+
+      function wait(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      function writeLog(text) {
+        logElement.textContent = text;
+      }
+
+      /* ───────── ① 상단 진행 바 ───────── */
+      const progress = document.getElementById("progress");
+      const progressFill = document.getElementById("progressFill");
+      const bar = { count: 0, value: 0, isShown: false, showTimer: 0, trickleTimer: 0 };
+
+      function setBarValue(value) {
+        bar.value = value;
+        progressFill.style.transform = `scaleX(${value / 100})`;
+      }
+
+      function startBar() {
+        bar.count += 1;
+        // 이미 진행 중인 조회가 있으면 같은 선을 계속 쓴다
+        if (bar.count > 1) return;
+
+        bar.showTimer = setTimeout(() => {
+          bar.isShown = true;
+          progress.classList.add("on");
+          setBarValue(12);
+          // 끝나는 시점을 모르므로 90%까지 점점 느리게 차오른다
+          bar.trickleTimer = setInterval(() => {
+            setBarValue(bar.value + (90 - bar.value) * 0.14);
+          }, 220);
+        }, SHOW_DELAY);
+      }
+
+      function endBar() {
+        bar.count -= 1;
+        // 다른 조회가 남아 있으면 계속 보여준다
+        if (bar.count > 0) return;
+
+        clearTimeout(bar.showTimer);
+        clearInterval(bar.trickleTimer);
+        // 0.2초 안에 끝나 아직 안 보여준 경우
+        if (!bar.isShown) return;
+
+        bar.isShown = false;
+        setBarValue(100);
+        progress.classList.remove("on");
+        // 사라진 뒤 다음 조회를 위해 0으로 되돌린다
+        setTimeout(() => {
+          if (bar.count === 0) {
+            progressFill.style.transition = "none";
+            setBarValue(0);
+            requestAnimationFrame(() => (progressFill.style.transition = ""));
+          }
+        }, 450);
+      }
+
+      /* ───────── ② 가운데 스피너: loadingbar(true) / loadingbar(false, { id }) ───────── */
+      const lock = document.getElementById("lock");
+      const lockMessage = document.getElementById("lockMessage");
+      const lockState = { taskMap: new Map(), showTimer: 0, hideTimer: 0, focusElement: null };
+
+      function getLatestMessage() {
+        const messageList = [...lockState.taskMap.values()].filter(Boolean);
+        return messageList.at(-1) ?? "";
+      }
+
+      function loadingbar(show, { id, message = "" } = {}) {
+        if (show) {
+          const taskId = crypto.randomUUID();
+          clearTimeout(lockState.hideTimer);
+
+          // 첫 작업: 즉시 입력을 막고, 스피너는 0.2초 뒤에 보여준다
+          if (lockState.taskMap.size === 0) {
+            // 닫히기를 기다리는 중이 아니면 새로 잠근다
+            if (!lock.classList.contains("blocking")) {
+              lockState.focusElement = document.activeElement;
+              app.inert = true;
+              lock.classList.add("blocking");
+            }
+            // 스피너가 아직 안 보이는 상태면 표시를 예약한다
+            if (!lock.classList.contains("visible")) {
+              clearTimeout(lockState.showTimer);
+              lockState.showTimer = setTimeout(() => lock.classList.add("visible"), SHOW_DELAY);
+            }
+          }
+
+          lockState.taskMap.set(taskId, message);
+          lockMessage.textContent = getLatestMessage();
+          return taskId;
+        }
+
+        lockState.taskMap.delete(id);
+        // 다른 작업이 남아 있으면 계속 잠근다
+        if (lockState.taskMap.size > 0) {
+          lockMessage.textContent = getLatestMessage();
+          return id;
+        }
+
+        const isVisible = lock.classList.contains("visible");
+        clearTimeout(lockState.showTimer);
+        lockState.hideTimer = setTimeout(
+          () => {
+            lock.classList.remove("blocking", "visible");
+            app.inert = false;
+            // 눌렀던 버튼으로 포커스를 돌려준다
+            lockState.focusElement?.focus?.();
+          },
+          // 스피너를 보여준 적이 없으면 기다리지 않고 바로 푼다
+          isVisible ? HIDE_DELAY : 0,
+        );
+        return id;
+      }
+
+      /* ───────── axios 래퍼 흉내: 메서드를 보고 로딩 표시를 고른다 ───────── */
+      async function request(method, ms, message) {
+        const useBar = method === "get" && option.getMode === "bar";
+        let loadingId;
+
+        if (useBar) startBar();
+        else loadingId = loadingbar(true, { message });
+
+        try {
+          await wait(ms);
+        } finally {
+          if (useBar) endBar();
+          else loadingbar(false, { id: loadingId });
+        }
+      }
+
+      function describe(method, ms) {
+        const seconds = `${ms / 1000}초`;
+        const isFast = ms < SHOW_DELAY;
+        const useBar = method === "get" && option.getMode === "bar";
+
+        if (useBar) {
+          return isFast
+            ? `조회 ${seconds} → 0.2초 안에 끝나 아무것도 보이지 않음. 화면 조작 가능`
+            : `조회 ${seconds} → 상단 진행 바. 화면 조작 가능`;
+        }
+        return isFast
+          ? `${method === "get" ? "조회" : "변경"} ${seconds} → 입력만 잠깐 막히고 스피너는 보이지 않음`
+          : `${method === "get" ? "조회" : "변경"} ${seconds} → 가운데 스피너. 화면 잠금`;
+      }
+
+      /* ───────── 화면 동작 (더미 데이터) ───────── */
+      const MEMBER_LIST = [
+        { memberNo: 1042, memberNm: "김서연", useYn: "Y" },
+        { memberNo: 1041, memberNm: "이도윤", useYn: "Y" },
+        { memberNo: 1040, memberNm: "박지호", useYn: "N" },
+        { memberNo: 1039, memberNm: "최하은", useYn: "Y" },
+        { memberNo: 1038, memberNm: "정민준", useYn: "Y" },
+        { memberNo: 1037, memberNm: "김예린", useYn: "N" },
+      ];
+      const rows = document.getElementById("rows");
+      const empty = document.getElementById("empty");
+      const keyword = document.getElementById("keyword");
+      const memberNo = document.getElementById("memberNo");
+      const memberNm = document.getElementById("memberNm");
+      const toastElement = document.getElementById("toast");
+      let toastTimer = 0;
+
+      function toast(text) {
+        toastElement.textContent = text;
+        toastElement.classList.add("on");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastElement.classList.remove("on"), 1800);
+      }
+
+      function selectMember(member) {
+        memberNo.value = member.memberNo;
+        memberNm.value = member.memberNm;
+        for (const row of rows.children) {
+          row.classList.toggle("on", Number(row.dataset.no) === member.memberNo);
+        }
+      }
+
+      function renderRows(memberList) {
+        rows.replaceChildren();
+        empty.hidden = memberList.length > 0;
+
+        for (const member of memberList) {
+          const row = document.createElement("tr");
+          const minutes = Math.floor(Math.random() * 58) + 1;
+          row.dataset.no = member.memberNo;
+          row.innerHTML = `
+            <td>${member.memberNo}</td>
+            <td>${member.memberNm}</td>
+            <td><span class="badge ${member.useYn === "Y" ? "ok" : "stop"}">${member.useYn === "Y" ? "사용" : "정지"}</span></td>
+            <td>${minutes}분 전</td>`;
+          row.addEventListener("click", () => selectMember(member));
+          rows.append(row);
+        }
+      }
+
+      async function handleSearchClick() {
+        writeLog(describe("get", option.duration));
+        await request("get", option.duration);
+        const text = keyword.value.trim();
+        renderRows(MEMBER_LIST.filter((member) => member.memberNm.includes(text)));
+      }
+
+      async function handleSaveClick() {
+        writeLog(describe("post", option.duration));
+        await request("post", option.duration, option.message);
+        toast("저장했습니다.");
+      }
+
+      async function handleDeleteClick() {
+        writeLog(describe("delete", option.duration));
+        await request("delete", option.duration, option.message && "삭제 중입니다.");
+        toast("삭제했습니다.");
+      }
+
+      async function handleMultiClick() {
+        writeLog("조회 3개가 0.5 / 1.5 / 2.5초에 따로 끝남 → 마지막 것이 끝나야 로딩 표시가 사라짐");
+        await Promise.all([request("get", 500), request("get", 1500), request("get", 2500)]);
+        renderRows(MEMBER_LIST);
+      }
+
+      document.getElementById("searchButton").addEventListener("click", handleSearchClick);
+      document.getElementById("saveButton").addEventListener("click", handleSaveClick);
+      document.getElementById("deleteButton").addEventListener("click", handleDeleteClick);
+      document.getElementById("multiButton").addEventListener("click", handleMultiClick);
+      keyword.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") handleSearchClick();
+      });
+
+      // 조회 중에도 메뉴를 누를 수 있는지 확인하는 용도
+      for (const navItem of document.querySelectorAll("[data-nav]")) {
+        navItem.addEventListener("click", () => {
+          document.querySelector(".nav-item.on")?.classList.remove("on");
+          navItem.classList.add("on");
+        });
+      }
+
+      // 조작 패널의 선택 버튼
+      for (const seg of document.querySelectorAll(".seg")) {
+        seg.addEventListener("click", (event) => {
+          const button = event.target.closest("button");
+          if (!button) return;
+
+          seg.querySelector(".on")?.classList.remove("on");
+          button.classList.add("on");
+          const name = seg.dataset.option;
+          option[name] = name === "duration" ? Number(button.dataset.value) : button.dataset.value;
+        });
+      }
+
+      renderRows(MEMBER_LIST);
+      selectMember(MEMBER_LIST[0]);
+    </script>
+  </body>
+</html>

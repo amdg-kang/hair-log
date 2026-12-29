@@ -1,0 +1,41 @@
+# 편집기 공통 형식 설정 (https://editorconfig.org)
+# VS Code, IntelliJ 등 어떤 편집기로 열어도 같은 형식으로 저장되게 한다.
+
+# 이 파일이 최상위 설정이다. 상위 폴더의 .editorconfig를 더 찾지 않는다
+root = true
+
+# 모든 파일
+[*]
+# 문자 인코딩: UTF-8 (BOM 없음)
+charset = utf-8
+
+# 줄바꿈: LF (.gitattributes와 동일)
+end_of_line = lf
+
+# 들여쓰기: 탭이 아닌 공백
+indent_style = space
+
+# 들여쓰기 폭: 2칸
+indent_size = 2
+
+# 파일 끝에 빈 줄 하나를 넣는다
+insert_final_newline = true
+
+# 줄 끝의 공백을 지운다
+trim_trailing_whitespace = true
+
+# PowerShell 스크립트
+[*.ps1]
+# Windows PowerShell 5.1은 BOM이 없으면 한글을 CP949로 읽어 스크립트가 깨진다
+charset = utf-8-bom
+
+# PowerShell 스크립트만 CRLF
+end_of_line = crlf
+
+# PowerShell 관례에 따라 4칸
+indent_size = 4
+
+# 마크다운
+[*.md]
+# 마크다운에서 줄 끝 공백 2칸은 줄바꿈을 뜻하므로 지우지 않는다
+trim_trailing_whitespace = false

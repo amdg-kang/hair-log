@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>AWS 관리자 · 영역 표시 (공통영역 / 개발영역)</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- 아이콘 (lucide 스타일) -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="i-home" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5" /><rect x="14" y="3" width="7" height="5" rx="1.5" /><rect x="14" y="12" width="7" height="9" rx="1.5" /><rect x="3" y="16" width="7" height="5" rx="1.5" /></symbol>
+        <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></symbol>
+        <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /></symbol>
+        <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5" /><path d="m21 2-9.6 9.6" /><path d="m15.5 7.5 3 3L22 7l-3-3" /></symbol>
+        <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol>
+        <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M16 13H8" /><path d="M16 17H8" /><path d="M10 9H8" /></symbol>
+        <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z" /><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" /></symbol>
+        <symbol id="i-tree" viewBox="0 0 24 24"><path d="M21 12h-8" /><path d="M21 6H8" /><path d="M21 18h-8" /><path d="M3 6v4c0 1.1.9 2 2 2h3" /><path d="M3 10v6c0 1.1.9 2 2 2h3" /></symbol>
+        <symbol id="i-hash" viewBox="0 0 24 24"><path d="M4 9h16" /><path d="M4 15h16" /><path d="M10 3 8 21" /><path d="M16 3l-2 18" /></symbol>
+        <symbol id="i-settings" viewBox="0 0 24 24"><path d="M20 7h-9" /><path d="M14 17H5" /><circle cx="17" cy="17" r="3" /><circle cx="7" cy="7" r="3" /></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></symbol>
+        <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="M12 5v14" /></symbol>
+        <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+        <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
+        <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+        <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+        <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" /></symbol>
+        <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="5" r="1" /><circle cx="9" cy="12" r="1" /><circle cx="9" cy="19" r="1" /><circle cx="15" cy="5" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="15" cy="19" r="1" /></symbol>
+        <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" /><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" /><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" /><path d="m2 2 20 20" /></symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></symbol>
+        <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></symbol>
+        <symbol id="i-login" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /><path d="m10 17 5-5-5-5" /><path d="M15 12H3" /></symbol>
+        <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /></symbol>
+        <symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M19 8v6" /><path d="M22 11h-6" /></symbol>
+        <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /></symbol>
+        <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+        <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 3a14.5 14.5 0 0 0 0 18 14.5 14.5 0 0 0 0-18" /><path d="M3 12h18" /></symbol>
+        <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 7v6h6" /><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" /></symbol>
+        <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></symbol>
+        <symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></symbol>
+        <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8" /><path d="M12 17v4" /></symbol>
+        <symbol id="i-phone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" /><path d="M12 18h.01" /></symbol>
+        <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18" /></symbol>
+        <symbol id="i-grid" viewBox="0 0 24 24"><circle cx="5" cy="5" r="1.5" /><circle cx="12" cy="5" r="1.5" /><circle cx="19" cy="5" r="1.5" /><circle cx="5" cy="12" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="19" cy="12" r="1.5" /><circle cx="5" cy="19" r="1.5" /><circle cx="12" cy="19" r="1.5" /><circle cx="19" cy="19" r="1.5" /></symbol>
+        <symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></symbol>
+        <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></symbol>
+        <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-10 6L2 7" /></symbol>
+        <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="m5.7 5.7 12.6 12.6" /></symbol>
+        <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /><path d="M12 15V3" /></symbol>
+        <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z" /><path d="m2 17 10 5 10-5" /><path d="m2 12 10 5 10-5" /></symbol>
+        <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h18" /><path d="M7 12h10" /><path d="M10 18h4" /></symbol>
+        <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 9.9-1" /></symbol>
+      </defs>
+    </svg>
+
+    <div class="app" id="app">
+      <!-- ───────── 사이드바 ───────── -->
+      <aside class="sidebar" id="sidebar">
+        <div class="brand">
+          <span class="brand-mark">A</span>
+          <span class="brand-name">AWS <em>admin</em></span>
+          <button class="rail-toggle not-mobile" id="railToggle" data-action="toggle-rail" aria-label="메뉴 접기" title="메뉴 접기"><svg><use href="#i-left" /></svg></button>
+          <button class="icon-btn drawer-close" data-action="close-drawer" aria-label="메뉴 닫기"><svg><use href="#i-x" /></svg></button>
+        </div>
+        <button class="quick" data-action="palette" aria-label="빠른 이동">
+          <svg><use href="#i-search" /></svg><span>빠른 이동</span><kbd>Ctrl K</kbd>
+        </button>
+        <div class="nav-scroll">
+          <nav class="tree" id="tree" aria-label="주 메뉴"></nav>
+          <nav class="rail-icons" id="rail" aria-label="주 메뉴"></nav>
+          <nav class="drill" id="drill" aria-label="주 메뉴"></nav>
+        </div>
+        <div class="me">
+          <span class="avatar avatar-sm online" style="--h: 232">강</span>
+          <div class="me-text"><strong>강성문</strong><span>최고 관리자</span></div>
+          <button class="icon-btn sm" aria-label="로그아웃"><svg><use href="#i-logout" /></svg></button>
+        </div>
+      </aside>
+      <div class="flyout" id="flyout"></div>
+      <div class="scrim" data-action="close-overlays"></div>
+
+      <!-- ───────── 본문 ───────── -->
+      <div class="main">
+        <header class="topbar">
+          <div class="mobile-brand only-mobile"><span class="brand-mark">A</span><b id="mobileTitle"></b></div>
+          <nav class="crumbs" id="crumbs" aria-label="현재 위치"></nav>
+          <div class="topbar-actions">
+            <a class="icon-btn" href="../index.html" target="_top" aria-label="전체 시안" title="전체 시안 목록"><svg><use href="#i-layers" /></svg></a>
+            <span class="env-badge">LOCAL</span>
+            <button class="icon-btn only-mobile" data-action="palette" aria-label="검색"><svg><use href="#i-search" /></svg></button>
+            <button class="icon-btn has-dot" aria-label="알림"><svg><use href="#i-bell" /></svg></button>
+          </div>
+        </header>
+        <div class="mdi" id="mdi">
+          <div class="mdi-bar">
+            <button class="mdi-nav" data-mdi-move="-1" aria-label="앞 탭으로 이동" title="앞 탭"><svg><use href="#i-left" /></svg></button>
+            <div class="mdi-inner" id="mdiInner"></div>
+            <button class="mdi-nav" data-mdi-move="1" aria-label="뒤 탭으로 이동" title="뒤 탭"><svg><use href="#i-right" /></svg></button>
+            <button class="mdi-close-all" id="mdiCloseAll" data-action="close-all-tabs">전체 닫기</button>
+          </div>
+        </div>
+        <main id="view"></main>
+      </div>
+
+      <!-- ───────── 하단 탭바 (모바일) ───────── -->
+      <nav class="tabbar" aria-label="하단 메뉴">
+        <a href="#dashboard" data-tab="dashboard"><svg><use href="#i-home" /></svg><span>홈</span></a>
+        <a href="#users" data-tab="users"><svg><use href="#i-users" /></svg><span>회원</span></a>
+        <button class="tab-fab" data-action="palette" aria-label="빠른 이동"><svg><use href="#i-search" /></svg></button>
+        <a href="#roles" data-tab="roles"><svg><use href="#i-key" /></svg><span>권한</span></a>
+        <button data-action="open-drawer"><svg><use href="#i-grid" /></svg><span>전체 메뉴</span></button>
+      </nav>
+
+      <!-- 회원 상세 시트 -->
+      <aside class="sheet" id="sheet" aria-label="회원 상세">
+        <div class="sheet-grip"></div>
+        <div class="sheet-body" id="sheetBody"></div>
+      </aside>
+
+      <!-- 빠른 이동 -->
+      <div class="palette-scrim" id="paletteScrim">
+        <div class="palette" role="dialog" aria-label="빠른 이동">
+          <label class="palette-input">
+            <svg><use href="#i-search" /></svg>
+            <input id="paletteInput" placeholder="메뉴, 회원, 공통코드 검색" autocomplete="off" />
+            <kbd>ESC</kbd>
+          </label>
+          <div class="palette-list" id="paletteList"></div>
+          <div class="palette-foot"><span>↑↓ 이동</span><span>Enter 열기</span><span>ESC 닫기</span></div>
+        </div>
+      </div>
+
+      <!-- 확인 창 -->
+      <div class="dialog-scrim" id="dialogScrim">
+        <div class="dialog" role="alertdialog" id="dialog"></div>
+      </div>
+
+      <div class="toast" id="toast"><svg><use href="#i-check" /></svg><span></span></div>
+    </div>
+
+    <script src="app.js"></script>
+
+    <!-- ================================================================
+         영역 표시 (layout-map.html 전용)
+         화면 틀(이번에 만드는 파일), 공통 부품, 개발영역에 색 테두리를 그리고
+         화면 틀에는 번호를 붙인다. 이 아래의 style, script만 index.html과 다르다.
+         ================================================================ -->
+    <style>
+      /* 표시를 잘 보이게 시안을 흐리게 */
+      body.lm-dim .app {
+        filter: saturate(0.25) opacity(0.6);
+      }
+
+      /* 이름표 글꼴: 영문은 고정폭, 한글은 본문 글꼴 */
+      .lm-layer,
+      .lm-panel {
+        --lm-mono: "JetBrains Mono", Consolas, "Pretendard Variable", Pretendard, sans-serif;
+      }
+
+      /* display를 준 요소에서도 hidden이 먹도록 */
+      .lm-box[hidden],
+      .lm-tag[hidden] {
+        display: none;
+      }
+
+      .lm-layer {
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        pointer-events: none;
+      }
+
+      /* 영역 테두리 */
+      .lm-box {
+        position: fixed;
+        border: 3px solid var(--c);
+        border-radius: 10px;
+        background: color-mix(in srgb, var(--c) 10%, transparent);
+        box-shadow:
+          0 0 0 1px #fff,
+          inset 0 0 0 1px #fff;
+        transition: opacity 0.15s;
+      }
+      .lm-box.is-common {
+        border-width: 2px;
+        border-style: dashed;
+        background: color-mix(in srgb, var(--c) 6%, transparent);
+      }
+      .lm-box.is-page {
+        border-width: 3px;
+        background: color-mix(in srgb, var(--c) 5%, transparent);
+      }
+
+      /* 번호 표시. 파일명은 오른쪽 목록에서 봄 */
+      .lm-tag {
+        position: fixed;
+        display: grid;
+        place-items: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: var(--c);
+        color: #fff;
+        font-family: "Pretendard Variable", Pretendard, sans-serif;
+        font-size: 13px;
+        font-weight: 800;
+        box-shadow:
+          0 0 0 2px #fff,
+          0 4px 10px -3px rgba(0, 0, 0, 0.45);
+        transition: opacity 0.15s;
+      }
+
+      /* 범례에서 하나를 가리키면 나머지는 흐리게 */
+      .lm-layer.is-focusing .lm-box:not(.is-focus),
+      .lm-layer.is-focusing .lm-tag:not(.is-focus) {
+        opacity: 0.12;
+      }
+
+      /* 영역에 마우스를 올리면 뜨는 파일 안내 */
+      .lm-tip {
+        position: fixed;
+        z-index: 2002;
+        max-width: 380px;
+        padding: 9px 12px 10px 14px;
+        border-radius: 10px;
+        background: #161a2e;
+        color: #fff;
+        font-family: "Pretendard Variable", Pretendard, sans-serif;
+        font-size: 12px;
+        line-height: 1.45;
+        pointer-events: none;
+        box-shadow:
+          inset 4px 0 0 var(--c),
+          0 10px 28px -8px rgba(0, 0, 0, 0.5);
+      }
+      .lm-tip[hidden] {
+        display: none;
+      }
+      .lm-tip b {
+        display: block;
+        font-family: var(--lm-mono);
+        font-size: 13.5px;
+        font-weight: 700;
+        word-break: break-all;
+      }
+      .lm-tip code {
+        display: block;
+        font-family: var(--lm-mono);
+        font-size: 11.5px;
+        color: #aab1c7;
+        word-break: break-all;
+      }
+      .lm-tip span {
+        display: block;
+        margin-top: 4px;
+        color: #d7dbe8;
+      }
+      .lm-box.is-hover {
+        border-width: 4px;
+        background: color-mix(in srgb, var(--c) 22%, transparent);
+      }
+
+      /* 범례 패널 */
+      .lm-panel {
+        position: fixed;
+        right: 16px;
+        top: 72px;
+        z-index: 2001;
+        width: 340px;
+        max-width: calc(100vw - 32px);
+        max-height: calc(100vh - 92px);
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--line-strong);
+        border-radius: 16px;
+        background: var(--surface);
+        box-shadow: var(--shadow-lg);
+        font-size: 13px;
+        color: var(--text);
+      }
+      .lm-panel-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--line);
+      }
+      .lm-panel-head strong {
+        flex: 1;
+        font-size: 15px;
+      }
+      .lm-panel-head button,
+      .lm-panel-head label {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        border: 1px solid var(--line-strong);
+        border-radius: 8px;
+        background: var(--surface-2);
+        color: var(--text-2);
+        font: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 4px 10px;
+        cursor: pointer;
+      }
+      .lm-panel-body {
+        overflow: auto;
+        padding: 4px 14px 14px;
+      }
+      .lm-panel.is-closed .lm-panel-body {
+        display: none;
+      }
+      .lm-panel.is-closed .lm-panel-head {
+        border-bottom: 0;
+      }
+      .lm-panel.is-closed {
+        width: auto;
+      }
+
+      .lm-group {
+        margin-top: 14px;
+      }
+      .lm-group-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+        cursor: pointer;
+      }
+      .lm-group-head input {
+        margin: 0;
+      }
+      .lm-group-head b {
+        font-size: 13px;
+      }
+      .lm-group-head span {
+        color: var(--text-3);
+        font-size: 11px;
+      }
+      .lm-files {
+        display: grid;
+        gap: 2px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .lm-files li {
+        display: grid;
+        grid-template-columns: 24px minmax(0, 1fr);
+        gap: 10px;
+        align-items: center;
+        padding: 6px 8px;
+        border-radius: 10px;
+      }
+      .lm-files li.is-shown {
+        cursor: default;
+      }
+      .lm-files li.is-shown:hover {
+        background: color-mix(in srgb, var(--c) 10%, transparent);
+      }
+      .lm-files li.is-off {
+        opacity: 0.45;
+      }
+      .lm-files .lm-no {
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--c);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 800;
+      }
+      .lm-files .lm-no.is-dot {
+        width: 10px;
+        height: 10px;
+        margin-left: 7px;
+      }
+      .lm-files code {
+        font-family: var(--lm-mono);
+        font-size: 13px;
+        font-weight: 700;
+        word-break: break-all;
+      }
+      .lm-files code small {
+        color: var(--text-3);
+        font-weight: 400;
+      }
+      .lm-files span {
+        display: block;
+        color: var(--text-2);
+        font-size: 12px;
+      }
+      .lm-note {
+        margin: 14px 0 0;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: var(--surface-2);
+        color: var(--text-2);
+        font-size: 12px;
+        line-height: 1.6;
+      }
+    </style>
+
+    <div class="lm-layer" id="lmLayer"></div>
+    <aside class="lm-panel" id="lmPanel" aria-label="영역 표시">
+      <div class="lm-panel-head">
+        <strong>영역 표시</strong>
+        <label><input type="checkbox" id="lmDim" checked /> 시안 흐리게</label>
+        <button type="button" id="lmFold">접기</button>
+      </div>
+      <div class="lm-panel-body">
+        <div id="lmGroups"></div>
+        <p class="lm-note">
+          경로는 모두 <code>front/src/</code> 기준이다. 목록에 마우스를 올리면 그 영역만 보인다.<br />
+          브라우저 폭을 1023px 이하로 줄이면 모바일(태블릿 포함) 화면 틀로 바뀐다. 로고 옆 접기 버튼으로 메뉴를
+          접으면 <b>Left</b>가 아이콘 레일로 바뀌고, 레일 아이콘을 누르면 옆 패널이 뜬다. 빠른 이동 버튼을 누르면 <b>MenuSearch</b>가 뜬다.
+        </p>
+      </div>
+    </aside>
+
+    <!-- 기기 전환 버튼 (PC / 태블릿 / 모바일) -->
+    <script src="device-switch.js"></script>
+
+    <script>
+      "use strict";
+      (() => {
+        // 영역 종류. 번호(no)가 있는 것은 이번에 만드는 화면 틀
+        const GROUPS = [
+          { kind: "layout", title: "화면 틀", desc: "이번에 만듦 · components/layout/" },
+          { kind: "common", title: "공통 부품", desc: "개발영역 안에서 가져다 씀", color: "#0d9488" },
+          { kind: "page", title: "개발영역", desc: "화면마다 개발자가 만듦", color: "#16a34a" },
+          { kind: "hidden", title: "화면에 보이지 않는 파일", desc: "화면 틀이 쓰는 파일", color: "#94a3b8" },
+        ];
+
+        // 화면에 표시할 영역
+        const AREAS = [
+          { no: 2, sel: ".topbar", kind: "layout", color: "#ea580c", dir: "components/layout/", file: "Header.tsx", desc: "상단: 경로 표시(모바일은 로고·제목), 환경 표시, 알림" },
+          { no: 3, sel: ".sidebar", kind: "layout", color: "#e11d48", dir: "components/layout/", file: "LeftPC.tsx", desc: "왼쪽: 로고, 메뉴 접기 버튼, 내 정보. 펼치면 TreePC, 접으면 아이콘 레일 (PC만)" },
+          { no: 3, sel: "#flyout", kind: "layout", color: "#e11d48", dir: "components/layout/", file: "LeftPC.tsx", desc: "레일 옆에 뜨는 하위 메뉴 패널" },
+          { no: 4, sel: "#tree", kind: "layout", color: "#7c3aed", dir: "components/layout/", file: "TreePC.tsx", desc: "PC 메뉴 트리 (펼쳤을 때). 최대 5단계, 3~5단계는 접고 펼침" },
+          { no: 5, sel: "#mdi", kind: "layout", color: "#2563eb", dir: "components/layout/", file: "TabPC.tsx", desc: "열린 메뉴 탭 (PC만, 1024px 이상). 메뉴 하나가 탭 하나. 우클릭: 왼쪽·오른쪽·전체 닫기" },
+          { no: 6, sel: "#drill", kind: "layout", color: "#0891b2", dir: "components/layout/", file: "MenuMO.tsx", desc: "모바일 전체 메뉴 (1023px 이하, 태블릿 포함. 넘겨 들어감)" },
+          { no: 7, sel: ".tabbar", kind: "layout", color: "#db2777", dir: "components/layout/", file: "BottomMO.tsx", desc: "모바일 하단 탭바 (1023px 이하, 태블릿 포함)" },
+          { no: 8, sel: ".palette", kind: "layout", color: "#65a30d", dir: "components/layout/", file: "MenuSearch.tsx", desc: "빠른 이동 창: 메뉴 이름으로 찾기 (Ctrl K). 여는 버튼은 LeftPC, 모바일은 Header·BottomMO" },
+          { sel: "#view", kind: "page", dir: "features/<그룹>/<업무>/", file: "", desc: "개발영역" },
+          { no: 9, sel: "#view .page-head", kind: "layout", color: "#0f766e", dir: "components/layout/", file: "PageHeader.tsx", desc: "업무 화면이 넣는 머리말. 제목·설명은 메뉴 데이터, 버튼은 children" },
+          { sel: "#view .split", kind: "common", dir: "components/common/", file: "SplitView.tsx", desc: "목록 ↔ 상세 (예정)" },
+          { sel: ".savebar", kind: "common", dir: "components/common/", file: "SaveBar.tsx", desc: "변경이 있을 때 뜨는 저장 바 (예정)" },
+          { sel: ".sheet", kind: "common", dir: "components/common/", file: "DetailSheet.tsx", desc: "상세 패널 (예정)" },
+          { sel: ".dialog", kind: "common", dir: "components/common/", file: "LayerModal.tsx", desc: "확인 창 confirmLayer()" },
+          { sel: ".toast", kind: "common", dir: "components/common/", file: "toast", desc: "알림 메시지 (예정)" },
+        ];
+
+        // 화면에는 보이지 않지만 화면 틀이 쓰는 파일
+        const HIDDEN = [
+          { no: 1, kind: "layout", color: "#475569", dir: "components/layout/", file: "Layout.tsx", desc: "전체 배치 (Left | Header·Tab·화면). 탭마다 화면을 살려 둠. 화면을 옮기면 열린 레이어를 모두 닫음" },
+          { kind: "hidden", dir: "components/layout/", file: "Logo.tsx", desc: "로고 표시와 서비스 이름 (LeftPC, Header 모바일, MenuMO)" },
+          { kind: "hidden", dir: "store/", file: "menuStore.ts", desc: "메뉴 트리, loadMenuList(), 5단계 검사, id·URL로 메뉴·화면 찾기" },
+          { kind: "hidden", dir: "store/", file: "layoutStore.ts", desc: "화면 모드(PC/모바일), 메뉴 접힘(저장), 모바일 메뉴·빠른 이동 열림" },
+          { kind: "hidden", dir: "store/", file: "tabStore.ts", desc: "열린 메뉴 탭 목록. 새로고침해도 유지 (주소와 넘겨받은 값)" },
+          { kind: "hidden", dir: "store/", file: "layerStore.ts", desc: "closeAllLayer() (있음)" },
+          { kind: "hidden", dir: "features/system/menu/", file: "menuApi.ts", desc: "getUserMenuList() (API 함수만)" },
+          { kind: "hidden", dir: "features/system/menu/", file: "menuType.ts", desc: "메뉴 타입 (있음)" },
+          { kind: "hidden", dir: "temp/data/", file: "menu.ts", desc: "목업 메뉴. 시안 구성대로 5단계까지 늘림, 메뉴마다 아이콘 항목" },
+          { kind: "hidden", dir: "router/", file: "AutoRouter.tsx", desc: "메뉴로 라우트를 만듦 (있음)" },
+          { kind: "hidden", dir: "components/common/", file: "Icon.tsx", desc: "메뉴 아이콘. 없을 때 대신 그릴 것(fallback) 추가, 아이콘 목록은 별도 청크" },
+          { kind: "hidden", dir: "features/error/", file: "InvalidAccess.tsx", desc: "넘겨받을 값 없이 들어왔을 때(주소 직접 입력 등)의 안내 화면" },
+          { kind: "hidden", dir: "styles/", file: "theme.css", desc: "크기 토큰 추가 (--size-sidebar 등)" },
+        ];
+
+        // 시안의 화면 id → 화면 파일 이름 (예시. 실제 이름은 화면을 만들 때 정한다)
+        const PAGE_NAMES = {
+          dashboard: "Dashboard",
+          users: "MemberList",
+          dormant: "MemberDormantList",
+          "user-log": "MemberLogList",
+          admins: "AdminList",
+          "admin-access": "AdminAccessLogList",
+          "admin-audit": "AdminAuditLogList",
+          roles: "RolePermission",
+          "role-menu": "MenuPermissionList",
+          ip: "IpAllowList",
+          "login-policy": "LoginPolicy",
+          boards: "BoardList",
+          posts: "PostList",
+          comments: "CommentList",
+          notices: "NoticeList",
+          menus: "MenuManage",
+          codes: "CodeList",
+          settings: "SystemSetting",
+        };
+
+        const groupOf = (kind) => GROUPS.find((group) => group.kind === kind);
+        const colorOf = (item) => item.color || groupOf(item.kind).color;
+
+        const layer = document.getElementById("lmLayer");
+        const panel = document.getElementById("lmPanel");
+        const groupsEl = document.getElementById("lmGroups");
+        const kindOn = { layout: true, common: true, page: true, hidden: true };
+
+        // app.js의 현재 화면 id (최상위 let 이라 여기서도 읽을 수 있다)
+        const pageName = () => {
+          try {
+            return PAGE_NAMES[current] || "Xxx";
+          } catch {
+            return "Xxx";
+          }
+        };
+
+        // 화면에 실제로 보이는 부분의 사각형. 안 보이면 null
+        function visibleRect(el) {
+          if (!el) return null;
+          if (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return null;
+          const r = el.getBoundingClientRect();
+          const x1 = Math.max(r.left, 0);
+          const y1 = Math.max(r.top, 0);
+          const x2 = Math.min(r.right, innerWidth);
+          const y2 = Math.min(r.bottom, innerHeight);
+          if (x2 - x1 < 12 || y2 - y1 < 12) return null;
+          return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+        }
+
+        const nodes = AREAS.map((area, index) => {
+          const box = document.createElement("div");
+          box.className = `lm-box is-${area.kind}`;
+          box.style.setProperty("--c", colorOf(area));
+          const tag = document.createElement("div");
+          tag.className = "lm-tag";
+          tag.style.setProperty("--c", colorOf(area));
+          layer.append(box, tag);
+          return { area, index, box, tag, text: "", rect: null };
+        });
+
+        // 번호 위치: 영역 왼쪽 위 모서리에 걸치게
+        function place(tag, rect) {
+          const size = tag.offsetWidth;
+          const x = Math.max(4, Math.min(rect.x - size / 3, innerWidth - size - 4));
+          const y = Math.max(4, Math.min(rect.y - size / 3, innerHeight - size - 4));
+          tag.style.left = `${x}px`;
+          tag.style.top = `${y}px`;
+        }
+
+        let lastKey = "";
+        function draw() {
+          for (const node of nodes) {
+            const { area, box, tag } = node;
+            const rect = kindOn[area.kind] ? visibleRect(document.querySelector(area.sel)) : null;
+            node.rect = rect;
+            box.hidden = !rect;
+            // 번호는 화면 틀에만 붙인다
+            tag.hidden = !rect || !area.no;
+            if (!rect) continue;
+
+            Object.assign(box.style, { left: `${rect.x}px`, top: `${rect.y}px`, width: `${rect.w}px`, height: `${rect.h}px` });
+            if (!area.no) continue;
+            if (node.text !== String(area.no)) {
+              node.text = String(area.no);
+              tag.textContent = node.text;
+            }
+            place(tag, rect);
+          }
+
+          // 범례는 보이는 영역이 바뀔 때만 다시 그린다
+          const key = nodes.map((node) => (node.rect ? 1 : 0)).join("") + pageName() + JSON.stringify(kindOn);
+          if (key !== lastKey) {
+            lastKey = key;
+            renderLegend();
+          }
+          updateTip();
+          requestAnimationFrame(draw);
+        }
+
+        // 영역에 마우스를 올리면 파일 경로와 이름을 보여 준다.
+        // 표시 층은 클릭을 막지 않도록 마우스를 받지 않으므로, 마우스 위치로 영역을 찾는다
+        const tip = document.createElement("div");
+        tip.className = "lm-tip";
+        tip.hidden = true;
+        layer.append(tip);
+        let mouse = null;
+        let hoverNode = null;
+
+        addEventListener("mousemove", (event) => {
+          // 범례 패널 위에서는 안내를 띄우지 않음
+          mouse = panel.contains(event.target) ? null : { x: event.clientX, y: event.clientY };
+        });
+        document.addEventListener("mouseleave", () => {
+          mouse = null;
+        });
+
+        function updateTip() {
+          // 마우스 아래의 영역 중 가장 작은 것(가장 안쪽)을 고름
+          let found = null;
+          if (mouse) {
+            for (const node of nodes) {
+              const r = node.rect;
+              if (!r || node.box.hidden) continue;
+              const inside = mouse.x >= r.x && mouse.x <= r.x + r.w && mouse.y >= r.y && mouse.y <= r.y + r.h;
+              if (inside && (!found || r.w * r.h < found.rect.w * found.rect.h)) found = node;
+            }
+          }
+
+          if (hoverNode !== found) {
+            hoverNode?.box.classList.remove("is-hover");
+            found?.box.classList.add("is-hover");
+            hoverNode = found;
+          }
+          tip.hidden = !found;
+          if (!found) return;
+
+          const area = found.area;
+          const file = area.kind === "page" ? `${pageName()}.tsx` : area.file;
+          const html = `<b>${area.no ? area.no + ". " : ""}${file}</b><code>src/${area.dir}${file}</code><span>${area.desc}</span>`;
+          if (tip.dataset.html !== html) {
+            tip.dataset.html = html;
+            tip.innerHTML = html;
+          }
+          tip.style.setProperty("--c", colorOf(area));
+
+          // 커서 오른쪽 아래에 두고, 화면 밖으로 나가면 반대쪽으로
+          const gap = 16;
+          let x = mouse.x + gap;
+          let y = mouse.y + gap;
+          if (x + tip.offsetWidth > innerWidth - 8) x = mouse.x - tip.offsetWidth - gap;
+          if (y + tip.offsetHeight > innerHeight - 8) y = mouse.y - tip.offsetHeight - gap;
+          tip.style.left = `${Math.max(8, x)}px`;
+          tip.style.top = `${Math.max(8, y)}px`;
+        }
+
+        function itemHtml(item, index, isShown) {
+          const color = colorOf(item);
+          const badge = item.no ? `<i class="lm-no">${item.no}</i>` : `<i class="lm-no is-dot"></i>`;
+          const isPage = item.kind === "page";
+          const file = isPage ? `${pageName()}.tsx` : item.file;
+          const dir = item.dir ? ` <small>${item.dir}</small>` : "";
+          const state = isShown ? "is-shown" : item.sel ? "is-off" : "";
+          const data = index === undefined ? "" : ` data-index="${index}"`;
+          return `<li class="${state}" style="--c:${color}"${data}>${badge}<div><code>${file}${dir}</code><span>${item.desc}</span></div></li>`;
+        }
+
+        function renderLegend() {
+          groupsEl.innerHTML = GROUPS.map((group) => {
+            const color = group.color || "#e11d48";
+            let items;
+            // 화면에 보이지 않는 파일: 화면 틀 그룹에 들어가는 Layout.tsx는 빼고
+            if (group.kind === "hidden") {
+              items = HIDDEN.filter((item) => item.kind === "hidden").map((item) => itemHtml(item));
+            } else {
+              // 같은 파일(Left)은 한 줄만. 하나라도 보이면 보이는 것으로
+              const seen = new Map();
+              for (const node of nodes) {
+                if (node.area.kind !== group.kind) continue;
+                const fileKey = node.area.file || node.area.sel;
+                const prev = seen.get(fileKey);
+                if (!prev || (!prev.rect && node.rect)) seen.set(fileKey, node);
+              }
+              items = [...seen.values()].map((node) => itemHtml(node.area, node.index, Boolean(node.rect)));
+              // 화면 틀 그룹에는 전체 배치(Layout.tsx)를 맨 앞에
+              if (group.kind === "layout") {
+                const layoutItems = HIDDEN.filter((item) => item.kind === "layout");
+                items.unshift(...layoutItems.map((item) => itemHtml(item)));
+              }
+            }
+            return `<section class="lm-group">
+              <label class="lm-group-head" style="--c:${color}">
+                <input type="checkbox" data-kind="${group.kind}" ${kindOn[group.kind] ? "checked" : ""} style="accent-color:${color}" />
+                <b>${group.title}</b><span>${group.desc}</span>
+              </label>
+              <ul class="lm-files">${items.join("")}</ul>
+            </section>`;
+          }).join("");
+        }
+
+        // 범례 체크: 종류별로 켜고 끔
+        panel.addEventListener("change", (event) => {
+          const kind = event.target.dataset.kind;
+          if (kind) kindOn[kind] = event.target.checked;
+        });
+
+        // 범례에 마우스를 올리면 그 파일의 영역만 또렷하게
+        function focusFile(file) {
+          layer.classList.toggle("is-focusing", Boolean(file));
+          for (const node of nodes) {
+            const isFocus = Boolean(file) && node.area.file === file;
+            node.box.classList.toggle("is-focus", isFocus);
+            node.tag.classList.toggle("is-focus", isFocus);
+          }
+        }
+        groupsEl.addEventListener("mouseover", (event) => {
+          const li = event.target.closest("li[data-index]");
+          focusFile(li ? AREAS[Number(li.dataset.index)].file : null);
+        });
+        groupsEl.addEventListener("mouseleave", () => focusFile(null));
+
+        // 시안 흐리게
+        const dim = document.getElementById("lmDim");
+        const setDim = () => document.body.classList.toggle("lm-dim", dim.checked);
+        dim.addEventListener("change", setDim);
+        setDim();
+
+        // 범례 접기
+        const foldBtn = document.getElementById("lmFold");
+        const setFold = (closed) => {
+          panel.classList.toggle("is-closed", closed);
+          foldBtn.textContent = closed ? "펼치기" : "접기";
+        };
+        foldBtn.addEventListener("click", () => setFold(!panel.classList.contains("is-closed")));
+        setFold(innerWidth < 1024); // 모바일 폭에서는 시안을 가리지 않게 접어 둔다
+
+        requestAnimationFrame(draw);
+      })();
+    </script>
+  </body>
+</html>

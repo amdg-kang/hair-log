@@ -1,0 +1,1798 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>APFS 보험설계 관리자 · 1번 시안 그린 벤토</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<style>
+:root {
+  --bg: #f5f7f3;
+  --bg-2: #eef2ec;
+  --surface: #ffffff;
+  --surface-2: #fafbf9;
+  --ink: #15211a;
+  --ink-2: #47554c;
+  --ink-3: #7c8a81;
+  --ink-4: #a9b4ad;
+  --line: #e4e9e2;
+  --line-2: #eef2ec;
+
+  --forest: #0f4a2a;
+  --forest-2: #14603a;
+  --green: #1f8a4c;
+  --leaf: #4fb26a;
+  --leaf-2: #8fd19e;
+  --mint: #e6f4e9;
+  --mint-2: #d3ecd9;
+
+  --sky: #3a8ee0;
+  --sky-2: #8cc0f0;
+  --sky-soft: #e8f2fc;
+
+  --amber: #d9922a;
+  --amber-soft: #fdf2df;
+  --red: #d6504a;
+  --red-soft: #fcebea;
+  --soil: #a07b50;
+  --soil-soft: #f5eee4;
+  --violet: #7a6ad8;
+  --violet-soft: #efecfb;
+
+  --radius-xl: 24px;
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+
+  --shadow-1: 0 1px 2px rgba(20, 40, 28, 0.04), 0 2px 8px rgba(20, 40, 28, 0.04);
+  --shadow-2: 0 2px 4px rgba(20, 40, 28, 0.04), 0 12px 32px rgba(20, 40, 28, 0.08);
+  --shadow-3: 0 8px 24px rgba(20, 40, 28, 0.1), 0 24px 60px rgba(20, 40, 28, 0.12);
+
+  --sidebar-w: 248px;
+  --topbar-h: 72px;
+  --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  min-width: 1280px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; }
+a { color: inherit; text-decoration: none; }
+svg.i { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.num { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+::selection { background: var(--mint-2); }
+
+/* ---------- 레이아웃 ---------- */
+.app { display: grid; grid-template-columns: var(--sidebar-w) 1fr; min-height: 100vh; transition: grid-template-columns 0.35s var(--ease); }
+body.nav-collapsed .app { grid-template-columns: 80px 1fr; }
+
+.sidebar {
+  position: sticky; top: 0; height: 100vh;
+  display: flex; flex-direction: column;
+  padding: 20px 14px 16px;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  overflow: hidden;
+  z-index: 20;
+}
+.brand { display: flex; align-items: center; gap: 12px; padding: 4px 8px 22px; white-space: nowrap; }
+.brand-mark {
+  width: 38px; height: 38px; flex: none; border-radius: 12px;
+  display: grid; place-items: center; color: #fff;
+  background: linear-gradient(145deg, var(--leaf) 0%, var(--green) 55%, var(--forest) 100%);
+  box-shadow: 0 6px 14px rgba(31, 138, 76, 0.28);
+}
+.brand-mark svg.i { width: 20px; height: 20px; stroke-width: 2; }
+.brand-name { font-weight: 800; font-size: 15px; letter-spacing: -0.03em; line-height: 1.2; }
+.brand-sub { font-size: 11.5px; color: var(--ink-3); font-weight: 500; }
+
+.nav { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; overflow-x: hidden; }
+.nav-label { font-size: 11px; font-weight: 600; color: var(--ink-4); padding: 14px 12px 6px; letter-spacing: 0.02em; white-space: nowrap; }
+.nav a {
+  position: relative; display: flex; align-items: center; gap: 12px;
+  height: 42px; padding: 0 12px; border-radius: 12px;
+  color: var(--ink-2); font-weight: 500; white-space: nowrap;
+  transition: background 0.2s, color 0.2s;
+}
+.nav a:hover { background: var(--bg); color: var(--ink); }
+.nav a.on { background: var(--mint); color: var(--forest); font-weight: 700; }
+.nav a.on::before { content: ""; position: absolute; left: -14px; top: 10px; bottom: 10px; width: 4px; border-radius: 0 4px 4px 0; background: var(--green); }
+.nav a .cnt { margin-left: auto; font-size: 11px; font-weight: 700; color: #fff; background: var(--green); border-radius: 99px; padding: 1px 7px; }
+.nav a.on .cnt { background: var(--forest); }
+
+.side-foot { border-top: 1px solid var(--line-2); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.side-me { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line-2); white-space: nowrap; }
+.side-me .who { min-width: 0; }
+.side-me .who b { display: block; font-size: 13px; }
+.side-me .who span { font-size: 11.5px; color: var(--ink-3); }
+.collapse-btn { display: flex; align-items: center; gap: 12px; height: 38px; padding: 0 12px; border-radius: 10px; color: var(--ink-3); white-space: nowrap; font-size: 13px; }
+.collapse-btn:hover { background: var(--bg); color: var(--ink); }
+body.nav-collapsed .collapse-btn svg { transform: rotate(180deg); }
+body.nav-collapsed .hide-c { display: none !important; }
+body.nav-collapsed .nav a { justify-content: center; padding: 0; }
+body.nav-collapsed .nav a .cnt { position: absolute; top: 4px; right: 8px; padding: 0 5px; font-size: 10px; }
+body.nav-collapsed .brand { justify-content: center; padding-left: 0; padding-right: 0; }
+body.nav-collapsed .side-me { justify-content: center; padding: 8px; background: none; border-color: transparent; }
+body.nav-collapsed .collapse-btn { justify-content: center; padding: 0; }
+body.nav-collapsed .nav-label { text-align: center; padding: 12px 0 4px; font-size: 0; }
+body.nav-collapsed .nav-label::after { content: ""; display: block; height: 1px; background: var(--line-2); margin: 0 18px; }
+
+/* 접힘 상태 툴팁 */
+.nav a .tip { display: none; }
+body.nav-collapsed .nav a:hover .tip {
+  display: block; position: fixed; left: 86px; padding: 6px 10px; border-radius: 8px;
+  background: var(--ink); color: #fff; font-size: 12px; font-weight: 600; pointer-events: none; z-index: 99;
+}
+
+.main { min-width: 0; display: flex; flex-direction: column; }
+.topbar {
+  position: sticky; top: 0; z-index: 15; height: var(--topbar-h);
+  display: flex; align-items: center; gap: 16px; padding: 0 32px;
+  background: rgba(245, 247, 243, 0.82);
+  backdrop-filter: saturate(1.6) blur(14px);
+  -webkit-backdrop-filter: saturate(1.6) blur(14px);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s;
+}
+body.scrolled .topbar { border-bottom-color: var(--line); }
+.back-link {
+  display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px 0 10px;
+  border-radius: 99px; font-size: 13px; font-weight: 600; color: var(--ink-2);
+  background: var(--surface); border: 1px solid var(--line); transition: all 0.2s;
+}
+.back-link:hover { color: var(--forest); border-color: var(--leaf-2); box-shadow: var(--shadow-1); }
+.back-link svg.i { width: 16px; height: 16px; }
+.search {
+  flex: 1; max-width: 440px; position: relative; display: flex; align-items: center;
+}
+.search svg.i { position: absolute; left: 14px; color: var(--ink-3); width: 17px; height: 17px; }
+.search input {
+  width: 100%; height: 42px; border-radius: 14px; border: 1px solid var(--line);
+  background: var(--surface); padding: 0 56px 0 40px; outline: none; transition: all 0.2s;
+}
+.search input::placeholder { color: var(--ink-4); }
+.search input:focus { border-color: var(--leaf); box-shadow: 0 0 0 4px rgba(79, 178, 106, 0.14); }
+.search kbd {
+  position: absolute; right: 12px; font-family: inherit; font-size: 11px; color: var(--ink-3);
+  border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; background: var(--surface-2);
+}
+.top-spacer { flex: 1; }
+
+.role-seg {
+  position: relative; display: flex; padding: 4px; gap: 2px; border-radius: 16px;
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-1);
+}
+.role-seg .demo {
+  position: absolute; top: -9px; left: 14px; font-size: 10px; font-weight: 700; letter-spacing: 0.04em;
+  color: var(--green); background: var(--bg); padding: 0 6px; border-radius: 4px;
+}
+.role-seg button {
+  position: relative; z-index: 1; display: flex; align-items: center; gap: 8px;
+  height: 36px; padding: 0 14px 0 6px; border-radius: 12px; font-size: 13px; font-weight: 600; color: var(--ink-3);
+  transition: color 0.25s;
+}
+.role-seg button:hover { color: var(--ink); }
+.role-seg button.on { color: var(--forest); }
+.role-seg .thumb {
+  position: absolute; z-index: 0; top: 4px; height: 36px; border-radius: 12px;
+  background: var(--mint); box-shadow: inset 0 0 0 1px var(--mint-2);
+  transition: left 0.35s var(--ease), width 0.35s var(--ease);
+}
+.icon-btn {
+  position: relative; width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center;
+  background: var(--surface); border: 1px solid var(--line); color: var(--ink-2); transition: all 0.2s;
+}
+.icon-btn:hover { color: var(--forest); border-color: var(--leaf-2); }
+.icon-btn .dot { position: absolute; top: 8px; right: 9px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 99px; background: var(--red); color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center; border: 2px solid var(--surface); box-sizing: content-box; transform: translate(40%, -40%); }
+.me-chip { display: flex; align-items: center; gap: 10px; padding: 4px 12px 4px 4px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); }
+.me-chip b { font-size: 13px; display: block; line-height: 1.2; }
+.me-chip div span { font-size: 11px; color: var(--ink-3); }
+
+/* 아바타 */
+.av {
+  width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  font-size: 13px; font-weight: 700; color: #fff !important; letter-spacing: -0.04em;
+}
+.av.sm { width: 26px; height: 26px; font-size: 11px; }
+.av.lg { width: 52px; height: 52px; font-size: 18px; }
+.av.xl { width: 64px; height: 64px; font-size: 22px; }
+.av-c0 { background: linear-gradient(140deg, #4fb26a, #1f8a4c); }
+.av-c1 { background: linear-gradient(140deg, #6cb2f0, #3a8ee0); }
+.av-c2 { background: linear-gradient(140deg, #e8b562, #d9922a); }
+.av-c3 { background: linear-gradient(140deg, #a395ea, #7a6ad8); }
+.av-c4 { background: linear-gradient(140deg, #c49a6c, #a07b50); }
+.av-c5 { background: linear-gradient(140deg, #5fc3b0, #2b9a86); }
+.av-c6 { background: linear-gradient(140deg, #ee8a84, #d6504a); }
+
+/* ---------- 페이지 ---------- */
+.page { padding: 28px 32px 56px; max-width: 1680px; width: 100%; margin: 0 auto; }
+.page.enter { animation: pageIn 0.5s var(--ease) both; }
+@keyframes pageIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.page.enter .card, .page.enter .rise { animation: rise 0.55s var(--ease) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px) scale(0.99); } to { opacity: 1; transform: none; } }
+
+.page-head { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 24px; }
+.page-head h1 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.2; }
+.page-head p { margin: 6px 0 0; color: var(--ink-3); }
+.page-head .actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.crumb { font-size: 12.5px; color: var(--ink-3); font-weight: 600; margin-bottom: 6px; display: flex; gap: 6px; align-items: center; }
+.crumb svg.i { width: 13px; height: 13px; }
+
+.scope-pill {
+  display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 14px 0 6px; border-radius: 99px;
+  background: var(--surface); border: 1px solid var(--mint-2); font-size: 13px; font-weight: 600; color: var(--forest);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.8) inset;
+}
+.scope-pill .tag { background: var(--green); color: #fff; border-radius: 99px; padding: 2px 9px; font-size: 11.5px; font-weight: 700; }
+.scope-pill .sep { width: 3px; height: 3px; border-radius: 50%; background: var(--leaf-2); }
+
+.card {
+  position: relative; background: var(--surface); border-radius: var(--radius-xl);
+  border: 1px solid rgba(228, 233, 226, 0.7);
+  box-shadow: var(--shadow-1); padding: 22px 24px;
+  transition: box-shadow 0.3s var(--ease), transform 0.3s var(--ease);
+  min-width: 0;
+}
+.card.hov:hover { box-shadow: var(--shadow-2); transform: translateY(-2px); }
+.card-h { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.card-h h3 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
+.card-h .sub { font-size: 12.5px; color: var(--ink-3); }
+.card-h .r { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.card-ic { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; flex: none; }
+.card-ic svg.i { width: 17px; height: 17px; }
+.ic-green { background: var(--mint); color: var(--green); }
+.ic-sky { background: var(--sky-soft); color: var(--sky); }
+.ic-amber { background: var(--amber-soft); color: var(--amber); }
+.ic-red { background: var(--red-soft); color: var(--red); }
+.ic-soil { background: var(--soil-soft); color: var(--soil); }
+.ic-violet { background: var(--violet-soft); color: var(--violet); }
+
+.link-more { display: inline-flex; align-items: center; gap: 2px; font-size: 12.5px; font-weight: 600; color: var(--ink-3); transition: color 0.2s; }
+.link-more:hover { color: var(--green); }
+.link-more svg.i { width: 14px; height: 14px; }
+
+/* 벤토 그리드 */
+.bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(176px, auto); gap: 18px; }
+.c2 { grid-column: span 2; }
+.c3 { grid-column: span 3; }
+.c4 { grid-column: span 4; }
+.r2 { grid-row: span 2; }
+.r3 { grid-row: span 3; }
+.bento .card:nth-child(1) { animation-delay: 0.02s; }
+.bento .card:nth-child(2) { animation-delay: 0.06s; }
+.bento .card:nth-child(3) { animation-delay: 0.1s; }
+.bento .card:nth-child(4) { animation-delay: 0.14s; }
+.bento .card:nth-child(5) { animation-delay: 0.18s; }
+.bento .card:nth-child(6) { animation-delay: 0.22s; }
+.bento .card:nth-child(7) { animation-delay: 0.26s; }
+.bento .card:nth-child(8) { animation-delay: 0.3s; }
+.bento .card:nth-child(9) { animation-delay: 0.34s; }
+.bento .card:nth-child(10) { animation-delay: 0.38s; }
+.bento .card:nth-child(11) { animation-delay: 0.42s; }
+.bento .card:nth-child(12) { animation-delay: 0.46s; }
+
+/* 히어로 */
+.hero {
+  padding: 30px 32px; overflow: hidden; display: flex; flex-direction: column;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(143, 209, 158, 0.35) 0%, rgba(143, 209, 158, 0) 55%),
+    radial-gradient(80% 70% at 0% 100%, rgba(140, 192, 240, 0.18) 0%, rgba(140, 192, 240, 0) 60%),
+    linear-gradient(160deg, #ffffff 0%, #f3faf4 100%);
+  border-color: var(--mint-2);
+}
+.hero .hills { position: absolute; right: -10px; bottom: -6px; width: 62%; height: auto; pointer-events: none; opacity: 0.95; }
+.hero-top { display: flex; align-items: center; gap: 10px; }
+.role-badge { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px 0 8px; border-radius: 99px; font-size: 12px; font-weight: 700; }
+.role-badge svg.i { width: 15px; height: 15px; }
+.rb-admin { background: var(--forest); color: #fff; }
+.rb-manager { background: var(--sky); color: #fff; }
+.rb-agent { background: var(--green); color: #fff; }
+.hero-date { font-size: 12.5px; color: var(--ink-3); font-weight: 600; margin-left: auto; }
+.hero h2 { margin: 18px 0 8px; font-size: 30px; line-height: 1.28; font-weight: 800; letter-spacing: -0.045em; }
+.hero h2 em { font-style: normal; color: var(--green); }
+.hero .lead { color: var(--ink-2); margin: 0 0 16px; font-size: 14px; }
+.todo { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 8px; margin-top: auto; max-width: 64%; }
+.todo-item {
+  display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 16px;
+  background: rgba(255, 255, 255, 0.86); border: 1px solid var(--line-2);
+  backdrop-filter: blur(6px); transition: all 0.25s var(--ease);
+}
+.todo-item:hover { transform: translateX(4px); border-color: var(--mint-2); box-shadow: var(--shadow-1); }
+.todo-item .t { flex: 1; min-width: 0; }
+.todo-item b { font-size: 13.5px; display: block; }
+.todo-item .t span { font-size: 12px; color: var(--ink-3); }
+.todo-item .go { color: var(--ink-4); }
+.todo-item:hover .go { color: var(--green); }
+
+/* KPI */
+.kpi { display: flex; flex-direction: column; }
+.kpi .lbl { font-size: 13px; color: var(--ink-2); font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.kpi .val { font-size: 34px; font-weight: 800; letter-spacing: -0.045em; line-height: 1.1; margin-top: 14px; }
+.kpi .val small { font-size: 16px; font-weight: 700; color: var(--ink-2); margin-left: 3px; letter-spacing: -0.02em; }
+.kpi .foot { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+.delta { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; border-radius: 99px; padding: 2px 8px; }
+.delta svg.i { width: 13px; height: 13px; stroke-width: 2.4; }
+.delta.up { color: var(--green); background: var(--mint); }
+.delta.down { color: var(--red); background: var(--red-soft); }
+.delta.flat { color: var(--ink-3); background: var(--bg-2); }
+.muted { color: var(--ink-3); }
+.small { font-size: 12px; }
+
+/* 칩 */
+.chip { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 10px; border-radius: 99px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.85; }
+.chip.plain::before { display: none; }
+.ch-green { background: var(--mint); color: var(--green); }
+.ch-sky { background: var(--sky-soft); color: var(--sky); }
+.ch-amber { background: var(--amber-soft); color: #b8761a; }
+.ch-red { background: var(--red-soft); color: var(--red); }
+.ch-gray { background: var(--bg-2); color: var(--ink-3); }
+.ch-violet { background: var(--violet-soft); color: var(--violet); }
+.ch-soil { background: var(--soil-soft); color: var(--soil); }
+
+/* 버튼 */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 16px;
+  border-radius: 12px; font-weight: 600; font-size: 13.5px; white-space: nowrap;
+  transition: all 0.2s var(--ease);
+}
+.btn svg.i { width: 16px; height: 16px; }
+.btn-primary { background: var(--green); color: #fff; box-shadow: 0 4px 12px rgba(31, 138, 76, 0.24); }
+.btn-primary:hover { background: var(--forest-2); transform: translateY(-1px); box-shadow: 0 8px 18px rgba(31, 138, 76, 0.28); }
+.btn-ghost { background: var(--surface); border: 1px solid var(--line); color: var(--ink-2); }
+.btn-ghost:hover { border-color: var(--leaf-2); color: var(--forest); }
+.btn-soft { background: var(--mint); color: var(--forest); }
+.btn-soft:hover { background: var(--mint-2); }
+.btn-danger { background: var(--red-soft); color: var(--red); }
+.btn-danger:hover { background: #f8d9d7; }
+.btn.sm { height: 32px; padding: 0 12px; border-radius: 10px; font-size: 12.5px; }
+
+/* 세그먼트 / 탭 */
+.seg { display: inline-flex; padding: 4px; border-radius: 14px; background: var(--bg-2); gap: 2px; }
+.seg button { height: 32px; padding: 0 14px; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--ink-3); transition: all 0.2s; }
+.seg button:hover { color: var(--ink); }
+.seg button.on { background: var(--surface); color: var(--forest); box-shadow: var(--shadow-1); }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+.tabs button { position: relative; height: 44px; padding: 0 14px; font-weight: 600; color: var(--ink-3); display: inline-flex; align-items: center; gap: 6px; }
+.tabs button:hover { color: var(--ink); }
+.tabs button.on { color: var(--forest); }
+.tabs button.on::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--green); }
+.tabs .cnt { font-size: 11px; background: var(--bg-2); color: var(--ink-3); border-radius: 99px; padding: 0 7px; }
+.tabs button.on .cnt { background: var(--mint); color: var(--green); }
+
+/* 리스트 */
+.list { display: flex; flex-direction: column; }
+.row { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line-2); }
+.row:first-child { border-top: 0; }
+.row .grow { flex: 1; min-width: 0; }
+.row .ttl { font-weight: 600; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .meta { font-size: 12px; color: var(--ink-3); }
+
+/* 표 */
+.tbl { width: 100%; border-collapse: separate; border-spacing: 0; }
+.tbl th { text-align: left; font-size: 12px; font-weight: 600; color: var(--ink-3); padding: 10px 14px; background: var(--surface-2); border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tbl th:first-child { border-top-left-radius: 12px; }
+.tbl th:last-child { border-top-right-radius: 12px; }
+.tbl td { padding: 13px 14px; border-bottom: 1px solid var(--line-2); vertical-align: middle; }
+.tbl tbody tr { transition: background 0.15s; }
+.tbl tbody tr:hover { background: #f7faf6; }
+.tbl tbody tr.sel { background: var(--mint); }
+.tbl tbody tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--green); }
+.tbl tr.click { cursor: pointer; }
+.tbl .r { text-align: right; }
+.who-cell { display: flex; align-items: center; gap: 10px; }
+.who-cell b { display: block; font-weight: 600; }
+.who-cell div > span { font-size: 12px; color: var(--ink-3); }
+
+/* 진행 바 */
+.bar { height: 8px; border-radius: 99px; background: var(--bg-2); overflow: hidden; }
+.bar > i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--leaf), var(--green)); transform-origin: left; animation: grow 0.9s var(--ease) both; }
+.bar.sky > i { background: linear-gradient(90deg, var(--sky-2), var(--sky)); }
+@keyframes grow { from { transform: scaleX(0); } }
+
+/* 스위치 */
+.sw { position: relative; width: 40px; height: 24px; border-radius: 99px; background: #d6ddd7; transition: background 0.25s; flex: none; }
+.sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.2); transition: transform 0.3s var(--ease); }
+.sw.on { background: var(--green); }
+.sw.on::after { transform: translateX(16px); }
+
+/* 입력 */
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.inp, .sel-inp, .txt {
+  height: 42px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); padding: 0 14px; outline: none; transition: all 0.2s; width: 100%;
+}
+.txt { height: auto; min-height: 84px; padding: 12px 14px; resize: vertical; line-height: 1.6; }
+.inp:focus, .txt:focus, .sel-inp:focus { border-color: var(--leaf); box-shadow: 0 0 0 4px rgba(79, 178, 106, 0.14); }
+
+/* 차트 공통 */
+.chart-svg { width: 100%; display: block; overflow: visible; }
+.chart-svg text { font-family: inherit; font-size: 11px; fill: var(--ink-3); }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--ink-2); }
+.legend i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px; vertical-align: 0; }
+.draw { stroke-dasharray: 1600; stroke-dashoffset: 1600; animation: draw 1.4s var(--ease) 0.2s forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.fade-in { animation: fadeIn 0.9s ease 0.4s both; }
+@keyframes fadeIn { from { opacity: 0; } }
+.vbar { transform-box: fill-box; transform-origin: bottom; animation: vgrow 0.8s var(--ease) both; }
+@keyframes vgrow { from { transform: scaleY(0); } }
+
+/* 드롭다운 */
+.pop {
+  position: absolute; top: calc(var(--topbar-h) - 6px); right: 32px; width: 380px; z-index: 40;
+  background: var(--surface); border-radius: 20px; box-shadow: var(--shadow-3); border: 1px solid var(--line);
+  padding: 10px; opacity: 0; transform: translateY(-6px) scale(0.98); pointer-events: none; transition: all 0.25s var(--ease);
+}
+.pop.open { opacity: 1; transform: none; pointer-events: auto; }
+.pop-h { display: flex; align-items: center; padding: 8px 10px 10px; }
+.pop-h b { font-size: 15px; }
+.noti { display: flex; gap: 12px; padding: 12px 10px; border-radius: 14px; transition: background 0.15s; }
+.noti:hover { background: var(--bg); }
+.noti b { font-size: 13px; display: block; font-weight: 600; }
+.noti div span { font-size: 12px; color: var(--ink-3); }
+.noti.unread b::after { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--red); margin-left: 6px; vertical-align: 2px; }
+
+/* 토스트 */
+.toasts { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.toast { display: flex; align-items: center; gap: 10px; padding: 12px 18px 12px 14px; border-radius: 16px; background: var(--ink); color: #fff; font-weight: 600; font-size: 13.5px; box-shadow: var(--shadow-3); animation: toastIn 0.4s var(--ease) both; }
+.toast .ok { width: 22px; height: 22px; border-radius: 50%; background: var(--leaf); display: grid; place-items: center; }
+.toast .ok svg.i { width: 14px; height: 14px; stroke-width: 3; color: #fff; }
+.toast.out { animation: toastOut 0.3s ease forwards; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(16px) scale(0.96); } }
+@keyframes toastOut { to { opacity: 0; transform: translateY(10px); } }
+
+/* ---------- 화면별 ---------- */
+.split { display: grid; gap: 18px; align-items: start; }
+.sticky-panel { position: sticky; top: calc(var(--topbar-h) + 16px); }
+
+/* 상품 목록 */
+.prod-item { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; transition: all 0.2s; cursor: pointer; border: 1px solid transparent; }
+.prod-item:hover { background: var(--bg); }
+.prod-item.on { background: var(--mint); border-color: var(--mint-2); }
+.prod-item .pi { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+.prod-item b { display: block; font-size: 13.5px; }
+.prod-item div > span { font-size: 12px; color: var(--ink-3); }
+
+.rule-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.rule-card { background: var(--surface); border-radius: 20px; border: 1px solid var(--line); padding: 18px 20px; }
+.rule-card h4 { margin: 0 0 12px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.rule-card h4 svg.i { width: 16px; height: 16px; color: var(--green); }
+.rule-card h4 .r { margin-left: auto; }
+.range-vis { position: relative; height: 10px; border-radius: 99px; background: var(--bg-2); margin: 26px 6px 8px; }
+.range-vis i { position: absolute; top: 0; bottom: 0; border-radius: 99px; background: linear-gradient(90deg, var(--leaf), var(--green)); }
+.range-vis b { position: absolute; top: -26px; transform: translateX(-50%); font-size: 12px; background: var(--forest); color: #fff; padding: 1px 8px; border-radius: 8px; }
+.range-vis .knob { position: absolute; top: 50%; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 3px solid var(--green); transform: translate(-50%, -50%); box-shadow: var(--shadow-1); }
+.tick-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-4); padding: 0 2px; }
+.tagwrap { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag-t { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line-2); font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.tag-t.on { background: var(--mint); border-color: var(--mint-2); color: var(--forest); }
+.opt-row { display: flex; gap: 8px; }
+.opt { flex: 1; text-align: center; padding: 12px 0; border-radius: 14px; border: 1.5px solid var(--line); font-weight: 700; font-size: 15px; transition: all 0.2s; color: var(--ink-3); }
+.opt small { display: block; font-size: 11px; font-weight: 600; color: var(--ink-4); }
+.opt.on { border-color: var(--green); background: var(--mint); color: var(--forest); }
+.opt.on small { color: var(--green); }
+.opt:hover { border-color: var(--leaf-2); }
+
+.timeline-h { position: relative; height: 54px; margin-top: 6px; }
+.timeline-h .track { position: absolute; left: 0; right: 0; top: 22px; height: 10px; border-radius: 99px; background: var(--bg-2); }
+.timeline-h .span { position: absolute; top: 22px; height: 10px; border-radius: 99px; }
+.timeline-h .today { position: absolute; top: 12px; bottom: 6px; width: 2px; background: var(--red); border-radius: 2px; }
+.timeline-h .today::before { content: "오늘"; white-space: nowrap; position: absolute; top: -16px; left: 50%; transform: translateX(-50%); font-size: 10.5px; font-weight: 700; color: var(--red); }
+.timeline-h .lbls { position: absolute; left: 0; right: 0; bottom: -6px; display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-4); }
+
+.ver-item { display: flex; gap: 12px; padding: 10px 0; }
+.ver-item .dotc { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; flex: none; box-shadow: 0 0 0 4px var(--mint); background: var(--green); }
+.ver-item.old .dotc { background: var(--ink-4); box-shadow: 0 0 0 4px var(--bg-2); }
+
+/* 가입 단계 */
+.step-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 8px; border-radius: 16px; border: 1px solid var(--line);
+  background: var(--surface); transition: all 0.25s var(--ease); cursor: pointer;
+}
+.step-item + .step-item { margin-top: 8px; }
+.step-item:hover { border-color: var(--leaf-2); box-shadow: var(--shadow-1); }
+.step-item.on { border-color: var(--green); box-shadow: 0 0 0 3px rgba(79, 178, 106, 0.16); }
+.step-item.off { opacity: 0.55; background: var(--surface-2); }
+.step-item .grip { color: var(--ink-4); cursor: grab; }
+.step-no { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; font-weight: 800; font-size: 13px; background: var(--mint); color: var(--green); flex: none; }
+.step-item.off .step-no { background: var(--bg-2); color: var(--ink-4); }
+.step-item .grow b { display: block; font-size: 13.5px; }
+.step-item .grow span { font-size: 11.5px; color: var(--ink-3); }
+.mv { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; color: var(--ink-3); }
+.mv:hover { background: var(--bg); color: var(--forest); }
+.mv svg.i { width: 15px; height: 15px; }
+.mv:disabled { opacity: 0.3; pointer-events: none; }
+.fld-row { display: grid; grid-template-columns: 22px 1fr 130px 70px 30px; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line-2); }
+.fld-row + .fld-row { margin-top: 6px; }
+.fld-row .ft { font-size: 12px; color: var(--ink-3); }
+.req { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; text-align: center; cursor: pointer; }
+.req.on { background: var(--red-soft); color: var(--red); }
+.req.off { background: var(--bg-2); color: var(--ink-4); }
+
+/* 태블릿 미리보기 */
+.tablet {
+  width: 100%; max-width: 430px; margin: 0 auto; aspect-ratio: 3 / 4; border-radius: 34px; padding: 14px;
+  background: linear-gradient(160deg, #2a332d, #121815); box-shadow: var(--shadow-3), inset 0 0 0 2px #3a443d;
+}
+.tablet .scr { width: 100%; height: 100%; border-radius: 22px; background: #f7f9f6; overflow: hidden; display: flex; flex-direction: column; }
+.t-top { display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: #fff; border-bottom: 1px solid var(--line-2); font-size: 11px; font-weight: 700; color: var(--forest); }
+.t-top .t-step { margin-left: auto; color: var(--ink-3); font-weight: 600; }
+.t-prog { display: flex; gap: 4px; padding: 10px 16px 0; }
+.t-prog i { flex: 1; height: 4px; border-radius: 4px; background: var(--line); }
+.t-prog i.done { background: var(--leaf); }
+.t-prog i.cur { background: var(--green); }
+.t-body { flex: 1; padding: 16px; overflow: hidden; animation: fadeIn 0.35s ease both; }
+.t-body h5 { margin: 0 0 4px; font-size: 17px; font-weight: 800; letter-spacing: -0.03em; }
+.t-body p { margin: 0 0 14px; font-size: 11.5px; color: var(--ink-3); line-height: 1.55; }
+.t-fld { margin-bottom: 10px; }
+.t-fld label { display: block; font-size: 10.5px; font-weight: 700; color: var(--ink-2); margin-bottom: 4px; }
+.t-fld label em { color: var(--red); font-style: normal; margin-left: 2px; }
+.t-fld div { height: 34px; border-radius: 10px; background: #fff; border: 1px solid var(--line); font-size: 11px; color: var(--ink-4); display: flex; align-items: center; padding: 0 10px; }
+.t-foot { padding: 12px 16px 16px; display: flex; gap: 8px; }
+.t-foot span { flex: 1; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+.t-foot .p { background: var(--green); color: #fff; }
+.t-foot .g { background: #fff; border: 1px solid var(--line); color: var(--ink-2); flex: 0 0 76px; }
+
+/* 고객 상세 */
+.detail-hero { display: flex; align-items: center; gap: 14px; padding-bottom: 18px; border-bottom: 1px solid var(--line-2); margin-bottom: 16px; }
+.detail-hero h3 { margin: 0; font-size: 20px; letter-spacing: -0.03em; }
+.mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+.mini-stats div { background: var(--surface-2); border: 1px solid var(--line-2); border-radius: 14px; padding: 10px 12px; }
+.mini-stats div > span { font-size: 11.5px; color: var(--ink-3); display: block; }
+.mini-stats b { font-size: 17px; letter-spacing: -0.03em; }
+.sec-t { font-size: 13px; font-weight: 700; margin: 18px 0 10px; display: flex; align-items: center; gap: 6px; }
+.sec-t .r { margin-left: auto; }
+.contract { padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); display: flex; align-items: center; gap: 12px; }
+.contract + .contract { margin-top: 8px; }
+.memo { position: relative; padding: 0 0 14px 20px; }
+.memo::before { content: ""; position: absolute; left: 4px; top: 8px; bottom: 0; width: 2px; background: var(--line-2); }
+.memo:last-child::before { display: none; }
+.memo::after { content: ""; position: absolute; left: 0; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2px solid var(--leaf); }
+.memo b { font-size: 12px; color: var(--ink-3); font-weight: 600; }
+.memo p { margin: 4px 0 0; font-size: 13px; background: var(--surface-2); padding: 10px 12px; border-radius: 4px 14px 14px 14px; border: 1px solid var(--line-2); }
+
+.filter-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+.fchip { height: 34px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); font-size: 13px; font-weight: 600; color: var(--ink-2); transition: all 0.2s; }
+.fchip:hover { border-color: var(--leaf-2); }
+.fchip.on { background: var(--forest); color: #fff; border-color: var(--forest); }
+.fchip .n { font-size: 11px; opacity: 0.7; margin-left: 4px; }
+.mini-search { position: relative; margin-left: auto; }
+.mini-search svg.i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--ink-3); }
+.mini-search input { height: 36px; border-radius: 12px; border: 1px solid var(--line); padding: 0 12px 0 34px; width: 240px; outline: none; background: var(--surface); }
+.mini-search input:focus { border-color: var(--leaf); }
+
+.scope-banner { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-radius: 20px; margin-bottom: 18px; background: linear-gradient(100deg, var(--mint) 0%, #f2f9f3 60%, var(--sky-soft) 100%); border: 1px solid var(--mint-2); }
+.scope-banner .card-ic { background: #fff; width: 40px; height: 40px; border-radius: 12px; }
+.scope-banner b { font-size: 15px; display: block; }
+.scope-banner > div > span { font-size: 12.5px; color: var(--ink-2); }
+.scope-banner .stats { margin-left: auto; display: flex; gap: 28px; }
+.scope-banner .stats div { text-align: right; }
+.scope-banner .stats b { font-size: 20px; letter-spacing: -0.03em; }
+.scope-banner .stats span { font-size: 11.5px; color: var(--ink-3); }
+
+/* 권한 매트릭스 */
+.perm { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 64px; height: 28px; border-radius: 9px; font-size: 12px; font-weight: 700; transition: all 0.2s; }
+.perm svg.i { width: 13px; height: 13px; stroke-width: 2.4; }
+.perm.w { background: var(--green); color: #fff; }
+.perm.r { background: var(--sky-soft); color: var(--sky); }
+.perm.n { background: var(--bg-2); color: var(--ink-4); }
+.perm:hover { transform: scale(1.06); }
+.org-node { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; font-size: 13px; }
+.org-node:hover { background: var(--bg); }
+.org-node.on { background: var(--mint); color: var(--forest); font-weight: 700; }
+.org-node .n { margin-left: auto; font-size: 11.5px; color: var(--ink-3); }
+.org-children { margin-left: 14px; padding-left: 10px; border-left: 1px dashed var(--line); }
+
+/* 이력 diff */
+.diff { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; }
+.diff .b { background: var(--red-soft); color: var(--red); padding: 2px 8px; border-radius: 6px; text-decoration: line-through; text-decoration-color: rgba(214, 80, 74, 0.5); }
+.diff .a { background: var(--mint); color: var(--green); padding: 2px 8px; border-radius: 6px; font-weight: 600; }
+.diff svg.i { width: 14px; height: 14px; color: var(--ink-4); }
+
+/* 일정 */
+.sched { display: flex; gap: 14px; }
+.sched + .sched { margin-top: 4px; }
+.sched .tm { width: 48px; flex: none; font-weight: 700; font-size: 13px; padding-top: 12px; color: var(--ink-2); }
+.sched .bx { flex: 1; padding: 11px 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line-2); border-left: 4px solid var(--leaf); transition: all 0.2s; }
+.sched .bx:hover { background: #fff; box-shadow: var(--shadow-1); }
+.sched.now .bx { background: var(--mint); border-color: var(--mint-2); border-left-color: var(--green); }
+.sched.done .bx { opacity: 0.55; border-left-color: var(--ink-4); }
+.sched .bx b { font-size: 13.5px; }
+.sched .bx .meta { font-size: 12px; color: var(--ink-3); display: flex; gap: 10px; margin-top: 2px; align-items: center; }
+.sched .bx .meta svg.i { width: 13px; height: 13px; }
+
+.pipe { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.pipe .st { border-radius: 16px; padding: 14px 12px; background: var(--surface-2); border: 1px solid var(--line-2); position: relative; }
+.pipe .st > span { font-size: 11.5px; color: var(--ink-3); font-weight: 600; display: block; white-space: nowrap; }
+.pipe .st b { font-size: 26px; letter-spacing: -0.04em; display: block; margin-top: 4px; }
+.pipe .st.hot { background: var(--mint); border-color: var(--mint-2); }
+.pipe .st.hot b { color: var(--green); }
+.pipe .names { display: flex; margin-top: 6px; }
+.pipe .names .av { border: 2px solid #fff; margin-left: -6px; font-size: 9.5px; }
+.timeline-h.nolbl .today::before { display: none; }
+.pipe .names .av:first-child { margin-left: 0; }
+
+.empty-scope { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 80px 20px; }
+.empty-scope .card-ic { width: 64px; height: 64px; border-radius: 20px; margin-bottom: 16px; }
+.empty-scope .card-ic svg.i { width: 28px; height: 28px; }
+.empty-scope h3 { margin: 0 0 6px; font-size: 20px; }
+.empty-scope p { margin: 0; color: var(--ink-3); }
+
+.rank-row { display: grid; grid-template-columns: 26px 34px 1fr 1.2fr 70px; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line-2); }
+.rank-row:first-of-type { border-top: 0; }
+.rank-no { font-weight: 800; font-size: 14px; color: var(--ink-3); text-align: center; }
+.rank-no.top { color: var(--green); }
+.rank-row b { font-size: 13.5px; }
+.rank-row .meta { font-size: 11.5px; color: var(--ink-3); }
+
+.gauge-wrap { position: relative; display: grid; place-items: center; }
+.gauge-wrap .center { position: absolute; text-align: center; }
+.gauge-wrap .center b { font-size: 30px; letter-spacing: -0.045em; display: block; line-height: 1.1; }
+.gauge-wrap .center span { font-size: 12px; color: var(--ink-3); }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <div class="pop" id="notiPop"></div>
+    <main class="page" id="page"></main>
+  </div>
+</div>
+<div class="toasts" id="toasts"></div>
+<script>
+"use strict";
+/* =========================================================
+   APFS 보험설계 관리자 — 1번 시안 "그린 벤토"
+   ========================================================= */
+
+/* ---------- 아이콘 (Lucide 스타일) ---------- */
+const ICONS = {
+  dashboard: '<rect width="7" height="9" x="3" y="3" rx="1.5"/><rect width="7" height="5" x="14" y="3" rx="1.5"/><rect width="7" height="9" x="14" y="12" rx="1.5"/><rect width="7" height="5" x="3" y="16" rx="1.5"/>',
+  package: '<path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+  workflow: '<rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  chart: '<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+  history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+  shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+  sliders: '<line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  chevL: '<path d="m15 18-6-6 6-6"/>',
+  chevR: '<path d="m9 18 6-6-6-6"/>',
+  chevD: '<path d="m6 9 6 6 6-6"/>',
+  chevU: '<path d="m18 15-6-6-6 6"/>',
+  arrowL: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  arrowR: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  arrowUR: '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+  sprout: '<path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>',
+  leaf: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  more: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+  calendar: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+  phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+  pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  eye: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+  up: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+  down: '<polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/>',
+  alert: '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+  megaphone: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+  clipboard: '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+  grip: '<circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/>',
+  login: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  sparkles: '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>',
+  panel: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/>',
+  filter: '<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
+  building: '<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/>',
+  wallet: '<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>',
+  target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  tablet: '<rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><line x1="12" x2="12.01" y1="18" y2="18"/>',
+  refresh: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+  trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+  tractor: '<path d="m10 11 11 .9a1 1 0 0 1 .8 1.1l-.665 4.158a1 1 0 0 1-.988.842H20"/><path d="M16 18h-5"/><path d="M18 5a1 1 0 0 0-1 1v5.573"/><path d="M3 4h8.129a1 1 0 0 1 .99.863L13 11.246"/><path d="M4 11V4"/><path d="M7 15h.01"/><path d="M8 10.1V4"/><circle cx="18" cy="18" r="2"/><circle cx="7" cy="15" r="5"/>',
+  fish: '<path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/><path d="M18 12v.5"/><path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/><path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/>',
+  paw: '<circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>',
+  hardhat: '<path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M14 6a6 6 0 0 1 6 6v3"/><path d="M4 15v-3a6 6 0 0 1 6-6"/><rect x="2" y="15" width="20" height="4" rx="1"/>',
+  heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+  send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+  server: '<rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/>',
+  lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+  copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  award: '<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>',
+  message: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>'
+};
+function ic(name, cls) {
+  return '<svg class="i' + (cls ? " " + cls : "") + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || "") + "</svg>";
+}
+
+/* ---------- 유틸 ---------- */
+const $ = (s, el) => (el || document).querySelector(s);
+const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+const fmt = (n) => Number(n).toLocaleString("ko-KR");
+function seeded(seed) {
+  let s = seed >>> 0;
+  return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+}
+function avc(name) {
+  let h = 0;
+  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return "av-c" + (h % 7);
+}
+function av(name, size) {
+  const init = name.length >= 3 ? name.slice(1, 3) : name;
+  return '<span class="av ' + (size || "") + " " + avc(name) + '">' + init + "</span>";
+}
+function chip(text, color, plain) {
+  return '<span class="chip ch-' + color + (plain ? " plain" : "") + '">' + text + "</span>";
+}
+function delta(v, suffix) {
+  const cls = v > 0 ? "up" : v < 0 ? "down" : "flat";
+  const icn = v > 0 ? ic("up") : v < 0 ? ic("down") : "";
+  return '<span class="delta ' + cls + '">' + icn + (v > 0 ? "+" : "") + v + (suffix == null ? "%" : suffix) + "</span>";
+}
+function toast(msg) {
+  const box = $("#toasts");
+  const t = document.createElement("div");
+  t.className = "toast";
+  t.innerHTML = '<span class="ok">' + ic("check") + "</span>" + msg;
+  box.appendChild(t);
+  setTimeout(() => t.classList.add("out"), 2200);
+  setTimeout(() => t.remove(), 2600);
+}
+
+/* ---------- 차트 (인라인 SVG) ---------- */
+function spark(vals, opt) {
+  opt = opt || {};
+  const w = opt.w || 120, h = opt.h || 40, color = opt.color || "var(--green)";
+  const max = Math.max(...vals), min = Math.min(...vals), rng = max - min || 1;
+  const pts = vals.map((v, i) => [(i / (vals.length - 1)) * w, h - 4 - ((v - min) / rng) * (h - 8)]);
+  const d = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  const gid = "sg" + Math.random().toString(36).slice(2, 8);
+  const last = pts[pts.length - 1];
+  return '<svg class="chart-svg" viewBox="0 0 ' + w + " " + h + '" style="width:' + w + "px;height:" + h + 'px">' +
+    '<defs><linearGradient id="' + gid + '" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="' + color + '" stop-opacity=".22"/><stop offset="1" stop-color="' + color + '" stop-opacity="0"/></linearGradient></defs>' +
+    '<path class="fade-in" d="' + d + " L" + w + " " + h + " L0 " + h + ' Z" fill="url(#' + gid + ')"/>' +
+    '<path class="draw" d="' + d + '" fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<circle cx="' + last[0] + '" cy="' + last[1] + '" r="3.2" fill="#fff" stroke="' + color + '" stroke-width="2"/></svg>';
+}
+
+function areaChart(series, labels, opt) {
+  opt = opt || {};
+  const w = opt.w || 640, h = opt.h || 220, pl = 40, pr = 8, pt = 12, pb = 26;
+  const all = series.flatMap((s) => s.vals);
+  const maxRaw = Math.max(...all) * 1.12;
+  const step = niceStep(maxRaw / 4);
+  const max = step * 4;
+  const x = (i) => pl + (i / (labels.length - 1)) * (w - pl - pr);
+  const y = (v) => pt + (1 - v / max) * (h - pt - pb);
+  let g = "";
+  for (let k = 0; k <= 4; k++) {
+    const yy = y(step * k);
+    g += '<line x1="' + pl + '" x2="' + (w - pr) + '" y1="' + yy + '" y2="' + yy + '" stroke="var(--line-2)" ' + (k ? 'stroke-dasharray="3 4"' : "") + "/>";
+    g += '<text x="' + (pl - 8) + '" y="' + (yy + 4) + '" text-anchor="end">' + fmtAxis(step * k, opt.unit) + "</text>";
+  }
+  labels.forEach((l, i) => {
+    if (labels.length > 12 && i % 2) return;
+    g += '<text x="' + x(i) + '" y="' + (h - 6) + '" text-anchor="middle">' + l + "</text>";
+  });
+  let paths = "";
+  series.forEach((s, si) => {
+    const pts = s.vals.map((v, i) => [x(i), y(v)]);
+    const d = smooth(pts);
+    const gid = "ag" + si + Math.random().toString(36).slice(2, 7);
+    if (s.fill !== false) {
+      paths += '<defs><linearGradient id="' + gid + '" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="' + s.color + '" stop-opacity="' + (si ? 0.1 : 0.22) + '"/><stop offset="1" stop-color="' + s.color + '" stop-opacity="0"/></linearGradient></defs>';
+      paths += '<path class="fade-in" d="' + d + " L" + x(s.vals.length - 1) + " " + y(0) + " L" + x(0) + " " + y(0) + ' Z" fill="url(#' + gid + ')"/>';
+    }
+    paths += '<path class="draw" d="' + d + '" fill="none" stroke="' + s.color + '" stroke-width="' + (s.dash ? 2 : 2.6) + '" ' + (s.dash ? 'stroke-dasharray="5 5" style="animation:none;stroke-dashoffset:0"' : "") + ' stroke-linecap="round"/>';
+    if (!s.dash) {
+      const lp = pts[pts.length - 1];
+      paths += '<circle cx="' + lp[0] + '" cy="' + lp[1] + '" r="9" fill="' + s.color + '" opacity=".14"/><circle cx="' + lp[0] + '" cy="' + lp[1] + '" r="4.5" fill="#fff" stroke="' + s.color + '" stroke-width="2.5"/>';
+    }
+  });
+  return '<svg class="chart-svg" viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="none" style="height:' + h + 'px">' + g + paths + "</svg>";
+}
+function smooth(pts) {
+  let d = "M" + pts[0][0].toFixed(1) + " " + pts[0][1].toFixed(1);
+  for (let i = 1; i < pts.length; i++) {
+    const p0 = pts[i - 1], p1 = pts[i];
+    const cx = (p0[0] + p1[0]) / 2;
+    d += " C" + cx.toFixed(1) + " " + p0[1].toFixed(1) + " " + cx.toFixed(1) + " " + p1[1].toFixed(1) + " " + p1[0].toFixed(1) + " " + p1[1].toFixed(1);
+  }
+  return d;
+}
+function niceStep(v) {
+  const p = Math.pow(10, Math.floor(Math.log10(v || 1)));
+  const n = v / p;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
+}
+function fmtAxis(v, unit) {
+  if (unit === "억") return v ? v + "억" : "0";
+  if (v >= 10000) return (v / 10000).toFixed(v % 10000 ? 1 : 0) + "만";
+  if (v >= 1000) return (v / 1000).toFixed(v % 1000 ? 1 : 0) + "천";
+  return String(v);
+}
+
+function barChart(vals, labels, opt) {
+  opt = opt || {};
+  const w = opt.w || 520, h = opt.h || 200, pl = opt.noAxis ? 4 : 36, pb = 24, pt = 18;
+  const max = niceStep(Math.max(...vals) * 1.15 / 4) * 4;
+  const bw = (w - pl - 4) / vals.length;
+  const barW = Math.min(opt.barW || 26, bw * 0.62);
+  let g = "";
+  if (!opt.noAxis) {
+    for (let k = 0; k <= 4; k++) {
+      const yy = pt + (1 - k / 4) * (h - pt - pb);
+      g += '<line x1="' + pl + '" x2="' + w + '" y1="' + yy + '" y2="' + yy + '" stroke="var(--line-2)" ' + (k ? 'stroke-dasharray="3 4"' : "") + '/><text x="' + (pl - 8) + '" y="' + (yy + 4) + '" text-anchor="end">' + fmtAxis((max / 4) * k, opt.unit) + "</text>";
+    }
+  }
+  vals.forEach((v, i) => {
+    const bh = (v / max) * (h - pt - pb);
+    const xx = pl + bw * i + (bw - barW) / 2;
+    const yy = h - pb - bh;
+    const hl = opt.hl != null ? opt.hl === i : i === vals.length - 1;
+    const col = hl ? (opt.color || "var(--green)") : (opt.mute || "var(--mint-2)");
+    g += '<rect class="vbar" style="animation-delay:' + (i * 0.04).toFixed(2) + 's" x="' + xx + '" y="' + yy + '" width="' + barW + '" height="' + Math.max(bh, 2) + '" rx="' + Math.min(8, barW / 2.6) + '" fill="' + col + '"/>';
+    if (hl || opt.allVals) g += '<text x="' + (xx + barW / 2) + '" y="' + (yy - 6) + '" text-anchor="middle" style="font-weight:700;fill:' + (hl ? "var(--forest)" : "var(--ink-3)") + '">' + (opt.valFmt ? opt.valFmt(v) : fmt(v)) + "</text>";
+    g += '<text x="' + (xx + barW / 2) + '" y="' + (h - 6) + '" text-anchor="middle"' + (hl ? ' style="fill:var(--ink);font-weight:700"' : "") + ">" + labels[i] + "</text>";
+  });
+  return '<svg class="chart-svg" viewBox="0 0 ' + w + " " + h + '" style="height:' + h + 'px">' + g + "</svg>";
+}
+
+function donut(segs, size, thick, center) {
+  size = size || 150; thick = thick || 18;
+  const r = (size - thick) / 2, c = 2 * Math.PI * r, tot = segs.reduce((a, s) => a + s.v, 0);
+  let off = 0, arcs = "";
+  segs.forEach((s, i) => {
+    const len = (s.v / tot) * c;
+    const gap = segs.length > 1 ? 3 : 0;
+    arcs += '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="' + s.color + '" stroke-width="' + thick + '" stroke-linecap="butt" stroke-dasharray="' + Math.max(len - gap, 0.1) + " " + c + '" stroke-dashoffset="' + -off + '" transform="rotate(-90 ' + size / 2 + " " + size / 2 + ')" style="animation:fadeIn .6s ease ' + (0.1 + i * 0.08) + 's both"/>';
+    off += len;
+  });
+  return '<div class="gauge-wrap" style="width:' + size + "px;height:" + size + 'px"><svg width="' + size + '" height="' + size + '"><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="var(--bg-2)" stroke-width="' + thick + '"/>' + arcs + '</svg><div class="center">' + (center || "") + "</div></div>";
+}
+
+function gauge(pct, size, center, color) {
+  size = size || 200;
+  const thick = 16, r = (size - thick) / 2, cx = size / 2, cy = size / 2;
+  const len = Math.PI * r;
+  const d = "M " + (cx - r) + " " + cy + " A " + r + " " + r + " 0 0 1 " + (cx + r) + " " + cy;
+  const gid = "gg" + Math.random().toString(36).slice(2, 7);
+  return '<div class="gauge-wrap" style="width:' + size + "px;height:" + (size / 2 + 14) + 'px"><svg width="' + size + '" height="' + (size / 2 + 14) + '" style="overflow:visible">' +
+    '<defs><linearGradient id="' + gid + '"><stop offset="0" stop-color="' + (color ? color : "var(--leaf)") + '"/><stop offset="1" stop-color="' + (color ? color : "var(--green)") + '"/></linearGradient></defs>' +
+    '<path d="' + d + '" fill="none" stroke="var(--bg-2)" stroke-width="' + thick + '" stroke-linecap="round"/>' +
+    '<path d="' + d + '" fill="none" stroke="url(#' + gid + ')" stroke-width="' + thick + '" stroke-linecap="round" stroke-dasharray="' + len + '" stroke-dashoffset="' + len + '" style="animation:gaugeDash 1.2s var(--ease) .2s forwards;--to:' + len * (1 - Math.min(pct, 100) / 100) + '"/>' +
+    '</svg><div class="center" style="bottom:0">' + (center || "") + "</div></div>";
+}
+(function () {
+  const st = document.createElement("style");
+  st.textContent = "@keyframes gaugeDash{to{stroke-dashoffset:var(--to)}}";
+  document.head.appendChild(st);
+})();
+
+/* ---------- 역할 · 메뉴 ---------- */
+const TODAY = "2026년 12월 1일 화요일";
+const ROLES = {
+  admin: {
+    key: "admin", label: "시스템관리자", name: "박지훈", call: "박지훈님", org: "본원 정보화팀", icon: "shield",
+    scopeTag: "전체", scope: ["9개 지역본부", "설계사 342명", "고객 48,920명"],
+    custLabel: "전체 고객", custTotal: 48920, notis: 4
+  },
+  manager: {
+    key: "manager", label: "업무관리자", name: "김민정", call: "김민정 팀장님", org: "전남지역본부 영업1팀", icon: "users",
+    scopeTag: "우리 팀", scope: ["전남지역본부 영업1팀", "설계사 12명", "팀 고객 1,486명"],
+    custLabel: "팀 고객", custTotal: 1486, notis: 6
+  },
+  agent: {
+    key: "agent", label: "설계사", name: "이서준", call: "이서준님", org: "전남지역본부 나주지점", icon: "user",
+    scopeTag: "내 범위", scope: ["나주지점", "내 고객 128명"],
+    custLabel: "내 고객", custTotal: 128, notis: 3
+  }
+};
+const MENUS = {
+  admin: [
+    { g: "", items: [["dashboard", "대시보드", "dashboard"]] },
+    { g: "운영 관리", items: [["products", "상품·보험룰", "package", 2], ["steps", "가입 단계 관리", "workflow"], ["customers", "전체 고객", "users"], ["stats", "전체 통계", "chart"]] },
+    { g: "시스템", items: [["history", "이력·감사", "history"], ["perms", "권한 관리", "shield"], ["settings", "사이트 설정", "sliders"], ["notice", "공지사항", "megaphone"]] }
+  ],
+  manager: [
+    { g: "", items: [["dashboard", "팀 대시보드", "dashboard"]] },
+    { g: "팀 업무", items: [["review", "청약 심사", "clipboard", 5], ["customers", "팀 고객", "users"], ["stats", "팀 실적·통계", "chart"], ["history", "처리 이력", "history"]] },
+    { g: "기타", items: [["notice", "공지사항", "megaphone"]] }
+  ],
+  agent: [
+    { g: "", items: [["dashboard", "내 대시보드", "dashboard"]] },
+    { g: "내 업무", items: [["customers", "내 고객", "users"], ["stats", "내 실적", "chart"], ["history", "내 이력", "history"]] },
+    { g: "기타", items: [["notice", "공지사항", "megaphone"]] }
+  ]
+};
+function menuItem(role, id) {
+  for (const g of MENUS[role]) for (const it of g.items) if (it[0] === id) return it;
+  return null;
+}
+
+/* ---------- 샘플 데이터 ---------- */
+const PRODUCTS = [
+  { id: "crop", name: "농작물재해보험", icon: "sprout", ic: "ic-green", cat: "재해", status: ["승인 대기", "amber"], ver: "v2027.1", subs: 21840, share: 46 },
+  { id: "live", name: "가축재해보험", icon: "paw", ic: "ic-soil", cat: "재해", status: ["판매 중", "green"], ver: "v2026.3", subs: 9320, share: 19 },
+  { id: "income", name: "농업수입안정보험", icon: "wallet", ic: "ic-sky", cat: "수입", status: ["판매 중", "green"], ver: "v2026.2", subs: 2410, share: 6 },
+  { id: "farmer", name: "농업인안전보험", icon: "heart", ic: "ic-red", cat: "안전", status: ["판매 중", "green"], ver: "v2026.4", subs: 8760, share: 17 },
+  { id: "worker", name: "농작업근로자안전보험", icon: "hardhat", ic: "ic-amber", cat: "안전", status: ["검토 중", "sky"], ver: "v2027.1", subs: 1980, share: 4 },
+  { id: "machine", name: "농기계종합보험", icon: "tractor", ic: "ic-violet", cat: "농기계", status: ["판매 중", "green"], ver: "v2026.2", subs: 3150, share: 6 },
+  { id: "aqua", name: "양식수산물재해보험", icon: "fish", ic: "ic-sky", cat: "재해", status: ["판매 중지", "gray"], ver: "v2026.1", subs: 640, share: 2 }
+];
+const PROD_COLORS = ["#1f8a4c", "#a07b50", "#3a8ee0", "#d6504a", "#d9922a", "#7a6ad8", "#5fb3c9"];
+
+const TEAM = [
+  ["이서준", "나주지점", 23, 30], ["정하은", "나주지점", 31, 30], ["최도윤", "영암지점", 28, 30], ["한지우", "해남지점", 34, 32],
+  ["오세린", "순천지점", 19, 28], ["윤태민", "보성지점", 26, 28], ["장예린", "무안지점", 22, 28], ["임건우", "고흥지점", 17, 26],
+  ["서다인", "강진지점", 29, 28], ["배준호", "장성지점", 15, 26], ["신유나", "화순지점", 24, 28], ["권민재", "담양지점", 20, 26]
+].map((t) => ({ name: t[0], branch: t[1], done: t[2], goal: t[3] }));
+TEAM.sort((a, b) => b.done - a.done);
+
+const OTHERS = [["홍재민", "경북 상주"], ["문소희", "충남 논산"], ["고은비", "제주 서귀포"], ["강현우", "경남 진주"], ["유지아", "전북 김제"], ["남궁철", "강원 횡성"]];
+
+const CUST_NAMES = ["김영수", "박순자", "이정호", "최말순", "정기철", "강복례", "조성근", "윤옥자", "장대식", "임춘자", "한상철", "오금순", "서병호", "신영희", "권태석", "황귀남", "안동수", "송미숙", "전광호", "홍순덕", "유재근", "고연화", "문창식", "양정숙", "손기남", "배영자", "백남수", "허경애", "남상훈", "노점례", "하재웅", "곽명자", "성낙원", "차분이", "주동혁", "우정란"];
+const NAJU = [["전남 나주시 왕곡면", "배"], ["전남 나주시 노안면", "벼"], ["전남 나주시 금천면", "배"], ["전남 나주시 다시면", "벼"], ["전남 나주시 공산면", "한우"], ["전남 나주시 봉황면", "양돈"]];
+const TEAM_AREAS = [["전남 영암군 신북면", "무화과"], ["전남 해남군 산이면", "고구마"], ["전남 보성군 보성읍", "녹차"], ["전남 무안군 현경면", "양파"], ["전남 순천시 낙안면", "매실"], ["전남 고흥군 도화면", "유자"], ["전남 장성군 삼서면", "사과"], ["전남 강진군 성전면", "한우"]];
+const ALL_AREAS = [["경북 상주시 외서면", "곶감"], ["충남 논산시 연무읍", "딸기"], ["제주 서귀포시 남원읍", "감귤"], ["경북 영주시 부석면", "사과"], ["경남 진주시 대곡면", "배"], ["전북 김제시 백산면", "벼"], ["강원 횡성군 우천면", "한우"], ["충북 충주시 앙성면", "복숭아"]];
+const STATUS = [["정상", "green"], ["갱신 예정", "amber"], ["청약 진행", "sky"], ["만기 임박", "red"], ["정상", "green"], ["정상", "green"]];
+
+const CUSTOMERS = (() => {
+  const rnd = seeded(7);
+  return CUST_NAMES.map((n, i) => {
+    let scope, agent, area;
+    if (i < 14) { scope = "agent"; agent = "이서준"; area = NAJU[i % NAJU.length]; }
+    else if (i < 26) { scope = "team"; agent = TEAM[(i % 11) + 1].name; area = TEAM_AREAS[i % TEAM_AREAS.length]; }
+    else { scope = "all"; const o = OTHERS[i % OTHERS.length]; agent = o[0]; area = ALL_AREAS[i % ALL_AREAS.length]; }
+    const st = STATUS[Math.floor(rnd() * STATUS.length)];
+    const item = area[1];
+    const prod = /한우|양돈/.test(item) ? "가축재해보험" : "농작물재해보험";
+    const age = 48 + Math.floor(rnd() * 30);
+    const premium = Math.round((40 + rnd() * 360) * 10) * 1000;
+    const contracts = 1 + Math.floor(rnd() * 3);
+    const day = 2 + Math.floor(rnd() * 27);
+    const mon = rnd() > 0.45 ? 12 : 1;
+    const renew = (mon === 12 ? "2026-12-" : "2027-01-") + String(day).padStart(2, "0");
+    return { id: i + 1, name: n, age, area: area[0], item, prod, agent, scope, st, premium, contracts, renew, phone: "010-" + (2000 + Math.floor(rnd() * 7999)) + "-" + (1000 + Math.floor(rnd() * 8999)), since: 2016 + Math.floor(rnd() * 9) };
+  });
+})();
+function scopedCustomers(role) {
+  if (role === "agent") return CUSTOMERS.filter((c) => c.scope === "agent");
+  if (role === "manager") return CUSTOMERS.filter((c) => c.scope !== "all");
+  return CUSTOMERS;
+}
+
+/* ---------- 상태 ---------- */
+const state = {
+  role: "admin",
+  route: "dashboard",
+  prodId: "crop",
+  custId: null,
+  custFilter: "전체",
+  custQuery: "",
+  statPeriod: "올해",
+  statDim: "상품별",
+  histTab: "청약",
+  stepSel: 3,
+  stepProd: "농작물재해보험",
+  permRole: 0,
+  reviewDone: {}
+};
+
+/* ---------- 셸: 사이드바 · 상단바 ---------- */
+function renderSidebar() {
+  const R = ROLES[state.role];
+  let nav = "";
+  MENUS[state.role].forEach((g) => {
+    if (g.g) nav += '<div class="nav-label">' + g.g + "</div>";
+    g.items.forEach((it) => {
+      const cnt = it[3] && !(it[0] === "review" && Object.keys(state.reviewDone).length >= 5) ? '<span class="cnt">' + (it[0] === "review" ? 5 - Object.keys(state.reviewDone).length : it[3]) + "</span>" : "";
+      nav += '<a href="#/' + state.role + "/" + it[0] + '" class="' + (state.route === it[0] ? "on" : "") + '">' + ic(it[2]) + '<span class="hide-c">' + it[1] + "</span>" + cnt + '<span class="tip">' + it[1] + "</span></a>";
+    });
+  });
+  $("#sidebar").innerHTML =
+    '<a class="brand" href="#/' + state.role + '/dashboard"><span class="brand-mark">' + ic("leaf") + '</span><span class="hide-c"><div class="brand-name">APFS 보험설계</div><div class="brand-sub">관리자 · 농업정책보험금융원</div></span></a>' +
+    '<nav class="nav">' + nav + "</nav>" +
+    '<div class="side-foot">' +
+    '<div class="side-me">' + av(R.name) + '<div class="who hide-c"><b>' + R.name + '</b><span>' + R.org + "</span></div></div>" +
+    '<button class="collapse-btn" id="collapseBtn">' + ic("panel") + '<span class="hide-c">메뉴 접기</span></button>' +
+    "</div>";
+  $("#collapseBtn").onclick = () => {
+    document.body.classList.toggle("nav-collapsed");
+    try { localStorage.setItem("g1-collapsed", document.body.classList.contains("nav-collapsed") ? "1" : ""); } catch (e) {}
+  };
+}
+
+function renderTopbar() {
+  const R = ROLES[state.role];
+  const roles = ["admin", "manager", "agent"];
+  $("#topbar").innerHTML =
+    '<a class="back-link" href="../index.html">' + ic("arrowL") + "시안 목록</a>" +
+    '<label class="search">' + ic("search") + '<input id="gsearch" placeholder="고객, 증권번호, 설계사, 메뉴 검색" /><kbd>Ctrl K</kbd></label>' +
+    '<div class="top-spacer"></div>' +
+    '<div class="role-seg" id="roleSeg"><span class="demo">시연용 역할 전환</span><span class="thumb"></span>' +
+    roles.map((k) => '<button data-role="' + k + '" class="' + (k === state.role ? "on" : "") + '">' + av(ROLES[k].name, "sm") + ROLES[k].label + "</button>").join("") +
+    "</div>" +
+    '<button class="icon-btn" id="notiBtn" title="알림">' + ic("bell") + '<span class="dot">' + R.notis + "</span></button>" +
+    '<div class="me-chip">' + av(R.name) + "<div><b>" + R.name + '</b><span>' + R.label + "</span></div></div>";
+  placeThumb(false);
+  $$("#roleSeg button").forEach((b) => (b.onclick = () => switchRole(b.dataset.role)));
+  $("#notiBtn").onclick = (e) => { e.stopPropagation(); $("#notiPop").classList.toggle("open"); };
+  $("#gsearch").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && e.target.value.trim()) {
+      state.custQuery = e.target.value.trim();
+      location.hash = "#/" + state.role + "/customers";
+      e.target.value = "";
+    }
+  });
+  renderNoti();
+}
+function placeThumb(anim) {
+  const seg = $("#roleSeg"), on = $("#roleSeg button.on"), th = $("#roleSeg .thumb");
+  if (!seg || !on) return;
+  if (!anim) th.style.transition = "none";
+  th.style.left = on.offsetLeft + "px";
+  th.style.width = on.offsetWidth + "px";
+  if (!anim) requestAnimationFrame(() => (th.style.transition = ""));
+}
+function switchRole(role) {
+  if (role === state.role) return;
+  const keep = menuItem(role, state.route) ? state.route : "dashboard";
+  location.hash = "#/" + role + "/" + keep;
+}
+
+const NOTIS = {
+  admin: [
+    ["package", "ic-amber", "농작물재해보험 v2027.1 룰 변경 승인 요청", "상품기획부 이수진 · 10분 전", 1],
+    ["workflow", "ic-green", "가입 단계 '고지·동의' 안내문 수정 배포 대기", "정보화팀 · 1시간 전", 1],
+    ["alert", "ic-red", "로그인 5회 실패 — 경북지역본부 계정", "보안 모니터링 · 오늘 08:42", 1],
+    ["server", "ic-sky", "12/3(목) 02:00 정기 점검 예정", "시스템 · 어제", 0]
+  ],
+  manager: [
+    ["clipboard", "ic-amber", "청약 심사 대기 5건 — 오늘 마감 2건", "영업1팀 · 방금", 1],
+    ["award", "ic-green", "한지우 설계사 월 목표 달성", "해남지점 · 30분 전", 1],
+    ["alert", "ic-red", "배준호 설계사 청약 2건 서류 보완 요청", "장성지점 · 2시간 전", 1],
+    ["megaphone", "ic-sky", "2027년 농작물재해보험 판매 지침 안내", "본원 · 어제", 0]
+  ],
+  agent: [
+    ["calendar", "ic-green", "14:00 박순자 고객 상담 (노안면 농가 방문)", "오늘 일정 · 1시간 후", 1],
+    ["pen", "ic-amber", "최말순 고객 전자서명 대기 중", "청약 CA-26-118204 · 3시간 전", 1],
+    ["refresh", "ic-sky", "12월 갱신 예정 고객 5명", "갱신 알림 · 오늘", 1],
+    ["check", "ic-green", "정기철 고객 청약 승인 완료", "김민정 팀장 · 어제", 0]
+  ]
+};
+function renderNoti() {
+  const list = NOTIS[state.role];
+  $("#notiPop").innerHTML =
+    '<div class="pop-h"><b>알림</b><span class="chip ch-red plain" style="margin-left:8px">새 알림 ' + list.filter((n) => n[4]).length + '</span><a class="link-more" style="margin-left:auto" href="javascript:void 0">모두 읽음</a></div>' +
+    list.map((n) => '<div class="noti ' + (n[4] ? "unread" : "") + '"><span class="card-ic ' + n[1] + '">' + ic(n[0]) + "</span><div><b>" + n[2] + "</b><span>" + n[3] + "</span></div></div>").join("");
+}
+document.addEventListener("click", (e) => {
+  const pop = $("#notiPop");
+  if (pop && pop.classList.contains("open") && !pop.contains(e.target)) pop.classList.remove("open");
+});
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); const s = $("#gsearch"); if (s) s.focus(); }
+});
+window.addEventListener("scroll", () => document.body.classList.toggle("scrolled", window.scrollY > 4), { passive: true });
+window.addEventListener("resize", () => placeThumb(false));
+
+/* ---------- 공통 조각 ---------- */
+function scopePill(R) {
+  return '<span class="scope-pill"><span class="tag">' + R.scopeTag + "</span>" + R.scope.map((s, i) => (i ? '<span class="sep"></span>' : "") + s).join("") + "</span>";
+}
+function pageHead(title, desc, actions, crumb) {
+  return '<div class="page-head rise"><div><div class="crumb">' + ic("leaf") + (crumb || ROLES[state.role].label + " · " + ROLES[state.role].org) + '</div><h1>' + title + "</h1>" + (desc ? "<p>" + desc + "</p>" : "") + '</div><div class="actions">' + (actions || "") + "</div></div>";
+}
+const HILLS =
+  '<svg class="hills" viewBox="0 0 400 210" aria-hidden="true">' +
+  '<circle cx="318" cy="64" r="30" fill="#ffe3a0" opacity=".75"/><circle cx="318" cy="64" r="46" fill="#ffe3a0" opacity=".22"/>' +
+  '<path d="M0 150 C70 112 150 140 222 118 C292 96 344 112 400 96 L400 210 L0 210Z" fill="#d8eedc"/>' +
+  '<path d="M40 182 C120 146 190 170 270 146 C330 130 368 140 400 132 L400 210 L40 210Z" fill="#a8d9b5"/>' +
+  '<path d="M120 170 C190 158 260 160 400 150" stroke="#fff" stroke-opacity=".55" stroke-width="2" fill="none"/>' +
+  '<path d="M150 184 C220 170 290 172 400 164" stroke="#fff" stroke-opacity=".45" stroke-width="2" fill="none"/>' +
+  '<path d="M160 210 C230 186 300 192 400 176 L400 210Z" fill="#4fb26a" opacity=".9"/>' +
+  '<g fill="#1f8a4c"><path d="M300 150 q4 -18 10 -22 q-2 12 -6 22z"/><path d="M308 152 q6 -14 14 -16 q-4 10 -10 16z"/><path d="M262 160 q4 -14 9 -18 q-2 10 -5 18z"/></g>' +
+  "</svg>";
+
+function hero(R, count, lead, todos) {
+  return '<div class="card hero c2 r2">' + HILLS +
+    '<div class="hero-top"><span class="role-badge rb-' + R.key + '">' + ic(R.icon) + R.label + '</span><span class="muted small" style="font-weight:600">' + R.org + '</span><span class="hero-date">' + TODAY + "</span></div>" +
+    "<h2>" + R.call + ",<br/>오늘 처리할 일 <em>" + count + "건</em>이 있어요</h2>" +
+    '<p class="lead">' + lead + "</p>" +
+    "<div>" + scopePill(R) + "</div>" +
+    '<div class="todo" style="margin-top:22px">' +
+    todos.map((t) => '<a class="todo-item" href="' + t[4] + '"><span class="card-ic ' + t[1] + '">' + ic(t[0]) + '</span><div class="t"><b>' + t[2] + "</b><span>" + t[3] + '</span></div><span class="go">' + ic("chevR") + "</span></a>").join("") +
+    "</div></div>";
+}
+function kpi(label, icon, icCls, val, unit, d, sub, sp, spColor) {
+  return '<div class="card kpi hov"><div class="lbl"><span class="card-ic ' + icCls + '">' + ic(icon) + "</span>" + label + '</div><div class="val num">' + val + "<small>" + unit + '</small></div><div class="foot"><div>' + (d != null ? delta(d) : "") + '<div class="muted small" style="margin-top:6px">' + sub + "</div></div>" + (sp ? spark(sp, { w: 96, h: 40, color: spColor || "var(--green)" }) : "") + "</div></div>";
+}
+
+/* ---------- 대시보드: 시스템관리자 ---------- */
+function dashAdmin() {
+  const R = ROLES.admin;
+  const months = ["1월", "2월", "3월", "4월", "5월", "6월", "7월", "8월", "9월", "10월", "11월", "12월"];
+  const thisY = [2120, 2480, 3960, 4310, 3880, 3120, 2640, 2380, 2950, 3720, 4310, 4826];
+  const lastY = [1980, 2210, 3540, 4020, 3600, 2950, 2510, 2260, 2700, 3400, 3880, 4300];
+  const regions = [["전남", 1128], ["경북", 984], ["충남", 712], ["전북", 655], ["경남", 548], ["충북", 302], ["강원", 241], ["제주", 168], ["경기", 88]];
+  const rmax = regions[0][1];
+  return '<div class="bento">' +
+    hero(R, 3, "전국 9개 지역본부의 청약·설정 현황을 한 화면에서 확인하세요.", [
+      ["package", "ic-amber", "농작물재해보험 v2027.1 룰 변경 승인", "상품기획부 요청 · 2027.1.1 적용 예정", "#/admin/products"],
+      ["workflow", "ic-green", "가입 단계 '고지·동의' 안내문 배포", "변경 3개 항목 · 미리보기 확인 필요", "#/admin/steps"],
+      ["lock", "ic-red", "경북지역본부 계정 잠금 해제 요청", "로그인 5회 실패 · 오늘 08:42", "#/admin/perms"]
+    ]) +
+    kpi("이번 달 청약", "file", "ic-green", "4,826", "건", 12.4, "전월 4,310건", thisY.slice(-8)) +
+    kpi("수입보험료", "wallet", "ic-sky", "82.4", "억원", 8.1, "목표 대비 91%", [52, 58, 61, 66, 70, 74, 78, 82], "var(--sky)") +
+    kpi("활동 설계사", "users", "ic-soil", "342", "명", 2.7, "이번 달 신규 9명", [318, 322, 326, 329, 331, 333, 338, 342], "var(--soil)") +
+    '<div class="card kpi hov"><div class="lbl"><span class="card-ic ic-violet">' + ic("server") + '</span>시스템 가용률</div><div class="val num">99.98<small>%</small></div><div class="foot"><div>' + chip("정상 운영", "green") + '<div class="muted small" style="margin-top:6px">평균 응답 182ms</div></div>' +
+    '<div style="display:flex;gap:3px;align-items:flex-end;height:40px">' + [9, 10, 10, 9, 10, 10, 10, 8, 10, 10, 10, 10, 10, 9].map((v) => '<i style="width:5px;height:' + v * 4 + 'px;border-radius:3px;background:' + (v < 9 ? "var(--amber)" : "var(--leaf-2)") + '"></i>').join("") + "</div></div></div>" +
+
+    '<div class="card c2 r2"><div class="card-h"><span class="card-ic ic-green">' + ic("activity") + '</span><div><h3>월별 청약 추이</h3><div class="sub">2026년 · 전국</div></div><div class="r"><div class="legend"><span><i style="background:var(--green)"></i>2026년</span><span><i style="background:var(--sky-2)"></i>2025년</span></div></div></div>' +
+    '<div style="display:flex;gap:28px;margin:4px 0 10px"><div><div class="muted small">누적 청약</div><b class="num" style="font-size:24px;letter-spacing:-.04em">40,706건</b></div><div><div class="muted small">전년 대비</div><b class="num" style="font-size:24px;color:var(--green);letter-spacing:-.04em">+9.6%</b></div><div><div class="muted small">최다 월</div><b style="font-size:24px;letter-spacing:-.04em">12월</b></div></div>' +
+    areaChart([{ vals: lastY, color: "var(--sky-2)", dash: true, fill: false }, { vals: thisY, color: "var(--green)" }], months, { h: 236 }) + "</div>" +
+
+    '<div class="card r2"><div class="card-h"><span class="card-ic ic-soil">' + ic("package") + '</span><div><h3>상품별 가입 비중</h3><div class="sub">유효계약 48,100건</div></div></div>' +
+    '<div style="display:grid;place-items:center;margin:6px 0 16px">' + donut(PRODUCTS.map((p, i) => ({ v: p.share, color: PROD_COLORS[i] })), 168, 22, '<b class="num">48,100</b><span>유효계약</span>') + "</div>" +
+    '<div class="list">' + PRODUCTS.slice(0, 5).map((p, i) => '<div class="row" style="padding:7px 0"><i style="width:8px;height:8px;border-radius:3px;background:' + PROD_COLORS[i] + '"></i><span class="grow small" style="font-weight:600">' + p.name + '</span><b class="num small">' + p.share + "%</b></div>").join("") + "</div></div>" +
+
+    '<div class="card r2"><div class="card-h"><span class="card-ic ic-sky">' + ic("pin") + '</span><div><h3>지역본부별 청약</h3><div class="sub">이번 달</div></div></div>' +
+    '<div class="list">' + regions.map((r, i) => '<div style="display:grid;grid-template-columns:36px 1fr 52px;gap:10px;align-items:center;padding:7px 0"><span class="small" style="font-weight:700;color:' + (i < 3 ? "var(--forest)" : "var(--ink-3)") + '">' + r[0] + '</span><div class="bar ' + (i < 3 ? "" : "sky") + '"><i style="width:' + (r[1] / rmax) * 100 + "%;animation-delay:" + i * 0.05 + 's"></i></div><b class="num small" style="text-align:right">' + fmt(r[1]) + "</b></div>").join("") + "</div></div>" +
+
+    '<div class="card c2 r2"><div class="card-h"><span class="card-ic ic-violet">' + ic("history") + '</span><div><h3>최근 설정 변경</h3><div class="sub">감사 로그 · 최근 24시간</div></div><div class="r"><a class="link-more" href="#/admin/history">전체 이력' + ic("chevR") + "</a></div></div>" +
+    '<div class="list">' + AUDIT.slice(0, 5).map((a) => '<div class="row">' + av(a.who, "sm") + '<div class="grow"><div class="ttl">' + a.target + ' <span class="muted" style="font-weight:500">· ' + a.field + '</span></div><div class="meta">' + a.who + " · " + a.at + '</div></div><span class="diff"><span class="b">' + a.before + "</span>" + ic("arrowR") + '<span class="a">' + a.after + "</span></span></div>").join("") + "</div></div>" +
+
+    '<div class="card c2"><div class="card-h"><span class="card-ic ic-amber">' + ic("clipboard") + '</span><div><h3>승인 대기 중인 변경</h3><div class="sub">시스템관리자 결재 필요</div></div><div class="r">' + chip("3건", "amber", true) + "</div></div>" +
+    '<div class="list">' +
+    [["농작물재해보험", "자기부담비율 10% 옵션 추가 · 할인 규칙 2건", "상품기획부 이수진", "D-30"], ["농작업근로자안전보험", "가입 연령 상한 75→80세", "상품기획부 정우성", "D-30"], ["가입 단계", "고지·동의 안내문 3개 항목", "정보화팀 최가영", "즉시"]]
+      .map((r) => '<div class="row"><div class="grow"><div class="ttl">' + r[0] + '</div><div class="meta">' + r[1] + " · " + r[2] + "</div></div>" + chip(r[3], r[3] === "즉시" ? "red" : "gray", true) + '<a class="btn btn-soft sm" href="#/admin/products">검토</a></div>').join("") + "</div></div>" +
+
+    '<div class="card hov"><div class="card-h"><span class="card-ic ic-green">' + ic("shield") + '</span><h3>오늘 접속</h3></div><div class="kpi"><div class="val num" style="margin-top:0">287<small>명</small></div></div><div class="muted small" style="margin:6px 0 12px">설계사 241 · 업무관리자 38 · 관리자 8</div><div style="display:flex">' + ["정하은", "최도윤", "한지우", "오세린", "윤태민", "홍재민"].map((n, i) => '<span style="margin-left:' + (i ? -8 : 0) + 'px;border:2px solid #fff;border-radius:50%">' + av(n, "sm") + "</span>").join("") + '<span class="av sm" style="background:var(--bg-2);color:var(--ink-3);margin-left:-8px;border:2px solid #fff">+281</span></div></div>' +
+
+    '<div class="card hov"><div class="card-h"><span class="card-ic ic-sky">' + ic("megaphone") + '</span><h3>공지</h3><div class="r"><a class="link-more" href="#/admin/notice">' + ic("chevR") + "</a></div></div>" +
+    '<div class="list"><div class="row"><div class="grow"><div class="ttl">2027년 농작물재해보험 판매 개시</div><div class="meta">12.1 · 상품기획부</div></div></div><div class="row"><div class="grow"><div class="ttl">12/3 정기 점검 안내</div><div class="meta">11.30 · 정보화팀</div></div></div></div></div>' +
+    "</div>";
+}
+
+/* ---------- 대시보드: 업무관리자 ---------- */
+function dashManager() {
+  const R = ROLES.manager;
+  const teamDone = TEAM.reduce((a, t) => a + t.done, 0), teamGoal = TEAM.reduce((a, t) => a + t.goal, 0);
+  const pct = Math.round((teamDone / teamGoal) * 100);
+  const weeks = ["10/27", "11/3", "11/10", "11/17", "11/24", "12/1"];
+  const wk = [52, 61, 58, 74, 83, 69];
+  return '<div class="bento">' +
+    hero(R, 7, "영업1팀 설계사 12명의 청약과 실적을 관리합니다.", [
+      ["clipboard", "ic-amber", "청약 심사 대기 5건", "오늘 마감 2건 · 평균 대기 1.4일", "#/manager/review"],
+      ["alert", "ic-red", "서류 보완 요청 2건 재확인", "장성지점 배준호 · 가축재해보험", "#/manager/review"],
+      ["users", "ic-sky", "목표 미달 설계사 면담", "배준호 · 임건우 · 오세린", "#/manager/stats"]
+    ]) +
+    '<div class="card hov" style="display:flex;flex-direction:column"><div class="card-h" style="margin-bottom:4px"><span class="card-ic ic-green">' + ic("target") + '</span><h3>팀 목표 달성률</h3></div><div style="display:grid;place-items:center;margin-top:auto">' + gauge(pct, 170, '<b class="num">' + pct + '%</b><span>' + teamDone + " / " + teamGoal + "건</span>") + "</div></div>" +
+    kpi("팀 이번 달 청약", "file", "ic-sky", fmt(teamDone), "건", 6.2, "전남 본부 내 1위", [210, 228, 251, 240, 268, 281, 279, teamDone], "var(--sky)") +
+    kpi("팀 수입보험료", "wallet", "ic-soil", "6.84", "억원", 4.3, "목표 7.5억원", [5.1, 5.4, 5.8, 6.0, 6.2, 6.5, 6.6, 6.84], "var(--soil)") +
+    kpi("팀 고객", "users", "ic-green", "1,486", "명", 1.9, "이번 달 신규 38명", [1402, 1418, 1430, 1441, 1452, 1460, 1471, 1486]) +
+
+    '<div class="card c2 r2"><div class="card-h"><span class="card-ic ic-amber">' + ic("award") + '</span><div><h3>설계사 실적 랭킹</h3><div class="sub">12월 1일 기준 · 월 목표 대비</div></div><div class="r"><a class="link-more" href="#/manager/stats">팀 통계' + ic("chevR") + "</a></div></div>" +
+    TEAM.slice(0, 8).map((t, i) => {
+      const p = Math.round((t.done / t.goal) * 100);
+      return '<div class="rank-row"><span class="rank-no ' + (i < 3 ? "top" : "") + '">' + (i + 1) + "</span>" + av(t.name) + "<div><b>" + t.name + (t.name === "이서준" ? "" : "") + '</b><div class="meta">' + t.branch + '</div></div><div><div class="bar ' + (p >= 100 ? "" : "sky") + '"><i style="width:' + Math.min(p, 100) + "%;animation-delay:" + i * 0.05 + 's"></i></div><div class="meta" style="margin-top:4px">' + t.done + " / " + t.goal + '건</div></div><b class="num" style="text-align:right;color:' + (p >= 100 ? "var(--green)" : p < 70 ? "var(--red)" : "var(--ink)") + '">' + p + "%</b></div>";
+    }).join("") + "</div>" +
+
+    '<div class="card c2 r2"><div class="card-h"><span class="card-ic ic-sky">' + ic("clipboard") + '</span><div><h3>청약 심사 대기</h3><div class="sub">팀장 승인이 필요한 청약</div></div><div class="r"><a class="btn btn-primary sm" href="#/manager/review">심사하러 가기</a></div></div>' +
+    '<div class="list">' + REVIEWS.map((r) => '<div class="row">' + av(r.cust) + '<div class="grow"><div class="ttl">' + r.cust + ' <span class="muted" style="font-weight:500">· ' + r.prod + '</span></div><div class="meta">' + r.agent + " 설계사 · " + r.item + " · " + r.amt + "</div></div>" + (r.due === "오늘" ? chip("오늘 마감", "red") : chip(r.due, "gray", true)) + "</div>").join("") + "</div></div>" +
+
+    '<div class="card c2"><div class="card-h"><span class="card-ic ic-green">' + ic("chart") + '</span><div><h3>주간 청약 추이</h3><div class="sub">최근 6주 · 영업1팀</div></div><div class="r">' + delta(-16.9) + "</div></div>" + barChart(wk, weeks, { h: 150, w: 560, noAxis: true, barW: 44 }) + "</div>" +
+    '<div class="card"><div class="card-h"><span class="card-ic ic-soil">' + ic("package") + '</span><h3>팀 상품 구성</h3></div><div style="display:flex;align-items:center;gap:16px">' + donut([{ v: 58, color: PROD_COLORS[0] }, { v: 22, color: PROD_COLORS[1] }, { v: 12, color: PROD_COLORS[3] }, { v: 8, color: PROD_COLORS[5] }], 104, 14, '<b class="num" style="font-size:18px">' + teamDone + "</b>") +
+    '<div class="legend" style="flex-direction:column;gap:6px"><span><i style="background:' + PROD_COLORS[0] + '"></i>농작물 58%</span><span><i style="background:' + PROD_COLORS[1] + '"></i>가축 22%</span><span><i style="background:' + PROD_COLORS[3] + '"></i>농업인안전 12%</span><span><i style="background:' + PROD_COLORS[5] + '"></i>농기계 8%</span></div></div></div>' +
+    '<div class="card"><div class="card-h"><span class="card-ic ic-red">' + ic("alert") + '</span><h3>관심 필요</h3></div><div class="list">' +
+    [["배준호", "목표 58% · 서류 보완 2건"], ["임건우", "목표 65% · 7일간 청약 없음"], ["오세린", "목표 68%"]].map((x) => '<div class="row" style="padding:8px 0">' + av(x[0], "sm") + '<div class="grow"><div class="ttl" style="font-size:13px">' + x[0] + '</div><div class="meta">' + x[1] + "</div></div></div>").join("") + "</div></div>" +
+    "</div>";
+}
+
+/* ---------- 대시보드: 설계사 ---------- */
+function dashAgent() {
+  const R = ROLES.agent;
+  const me = TEAM.find((t) => t.name === "이서준");
+  const rank = TEAM.indexOf(me) + 1;
+  const pct = Math.round((me.done / me.goal) * 100);
+  const sched = [
+    ["09:30", "정기철 고객 갱신 상담", "다시면 · 벼 4.2ha · 농작물재해보험", "phone", "done"],
+    ["11:00", "강복례 고객 신규 가입", "나주지점 방문 · 농업인안전보험", "pin", "done"],
+    ["14:00", "박순자 고객 농가 방문", "노안면 · 배 과수원 1.8ha · 보장 설계", "pin", "now"],
+    ["16:30", "최말순 고객 전자서명", "금천면 · 배 · 서명만 남음", "pen", ""],
+    ["18:00", "장대식 고객 전화 상담", "공산면 · 한우 42두 · 가축재해보험 문의", "phone", ""]
+  ];
+  const renew = CUSTOMERS.filter((c) => c.scope === "agent").sort((a, b) => (a.renew < b.renew ? -1 : 1)).slice(0, 4);
+  const months = ["7월", "8월", "9월", "10월", "11월", "12월"];
+  return '<div class="bento">' +
+    hero(R, 3, "오늘 상담 5건 중 2건을 마쳤어요. 다음 일정은 14:00 박순자 고객입니다.", [
+      ["calendar", "ic-green", "14:00 박순자 고객 농가 방문", "노안면 배 과수원 · 보장 설계 진행", "#/agent/customers"],
+      ["pen", "ic-amber", "최말순 고객 전자서명 받기", "청약 CA-26-118204 · 서명 단계", "#/agent/customers"],
+      ["refresh", "ic-sky", "12월 갱신 예정 고객 연락", "5명 · 가장 빠른 만기 12월 4일", "#/agent/customers"]
+    ]) +
+    '<div class="card c2 hov"><div class="card-h"><span class="card-ic ic-green">' + ic("target") + '</span><div><h3>이번 달 내 실적</h3><div class="sub">목표 ' + me.goal + "건 · 남은 영업일 22일</div></div><div class=\"r\">" + delta(9.5) + "</div></div>" +
+    '<div style="display:flex;align-items:center;gap:28px">' + gauge(pct, 176, '<b class="num">' + pct + '%</b><span>달성</span>') +
+    '<div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
+    [["완료 청약", me.done + "건"], ["남은 목표", me.goal - me.done + "건"], ["하루 필요", "0.3건"], ["지난달", "27건"]].map((x) => '<div style="background:var(--surface-2);border:1px solid var(--line-2);border-radius:14px;padding:10px 14px"><div class="muted small">' + x[0] + '</div><b class="num" style="font-size:19px;letter-spacing:-.03em">' + x[1] + "</b></div>").join("") + "</div></div></div>" +
+    kpi("이번 달 보험료", "wallet", "ic-sky", "3,842", "만원", 11.2, "수수료 예상 412만원", [2100, 2600, 2400, 3100, 3450, 3842], "var(--sky)") +
+    '<div class="card hov kpi"><div class="lbl"><span class="card-ic ic-amber">' + ic("award") + '</span>팀 내 순위</div><div class="val num">' + rank + "<small>위 / 12명</small></div><div class=\"foot\"><div>" + delta(2, "계단") + '<div class="muted small" style="margin-top:6px">1위 한지우 ' + TEAM[0].done + "건</div></div>" + '<div style="display:flex;align-items:flex-end;gap:4px;height:40px">' + [5, 6, 4, 3, 2].map((v, i) => '<i style="width:10px;border-radius:4px;height:' + (44 - v * 6) + "px;background:" + (i === 4 ? "var(--amber)" : "var(--amber-soft)") + '"></i>').join("") + "</div></div></div>" +
+
+    '<div class="card c2 r2"><div class="card-h"><span class="card-ic ic-green">' + ic("calendar") + '</span><div><h3>오늘 상담 일정</h3><div class="sub">12월 1일 (화) · 5건</div></div><div class="r"><button class="btn btn-ghost sm">' + ic("plus") + "일정 추가</button></div></div>" +
+    sched.map((s) => '<div class="sched ' + s[4] + '"><div class="tm num">' + s[0] + '</div><div class="bx"><div style="display:flex;align-items:center;gap:8px"><b>' + s[1] + "</b>" + (s[4] === "now" ? chip("다음 일정", "green") : s[4] === "done" ? chip("완료", "gray", true) : "") + '</div><div class="meta">' + ic(s[3]) + s[2] + "</div></div></div>").join("") + "</div>" +
+
+    '<div class="card c2"><div class="card-h"><span class="card-ic ic-sky">' + ic("workflow") + '</span><div><h3>진행 중인 청약</h3><div class="sub">단계별 고객 · 8건</div></div></div><div class="pipe">' +
+    [["본인확인", 1, ["윤옥자"]], ["보장 설계", 3, ["박순자", "조성근", "임춘자"]], ["고지·동의", 1, ["한상철"]], ["전자서명", 2, ["최말순", "이정호"]], ["보험료 납입", 1, ["김영수"]]]
+      .map((p) => '<div class="st ' + (p[0] === "전자서명" ? "hot" : "") + '"><span>' + p[0] + '</span><b class="num">' + p[1] + '</b><div class="names">' + p[2].map((n) => av(n, "sm")).join("") + "</div></div>").join("") + "</div></div>" +
+
+    '<div class="card c2"><div class="card-h"><span class="card-ic ic-amber">' + ic("refresh") + '</span><div><h3>갱신·만기 예정 고객</h3><div class="sub">30일 이내</div></div><div class="r"><a class="link-more" href="#/agent/customers">내 고객' + ic("chevR") + "</a></div></div>" +
+    '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">' + renew.map((c) => {
+      const d = Math.round((new Date(c.renew) - new Date("2026-12-01")) / 86400000);
+      return '<div style="border:1px solid var(--line);border-radius:16px;padding:12px"><div style="display:flex;align-items:center;gap:8px">' + av(c.name, "sm") + "<b>" + c.name + '</b></div><div class="muted small" style="margin:6px 0">' + c.item + " · " + c.renew.slice(5).replace("-", ".") + "</div>" + chip("D-" + d, d <= 10 ? "red" : "amber", true) + "</div>";
+    }).join("") + "</div></div>" +
+
+    '<div class="card c2"><div class="card-h"><span class="card-ic ic-green">' + ic("chart") + '</span><div><h3>월별 내 청약</h3><div class="sub">최근 6개월</div></div></div>' + barChart([18, 21, 19, 25, 27, me.done], months, { h: 150, w: 560, noAxis: true, barW: 40, allVals: true }) + "</div>" +
+    '<div class="card"><div class="card-h"><span class="card-ic ic-soil">' + ic("users") + '</span><h3>내 고객 구성</h3></div><div style="display:flex;align-items:center;gap:14px">' + donut([{ v: 74, color: PROD_COLORS[0] }, { v: 31, color: PROD_COLORS[1] }, { v: 23, color: PROD_COLORS[3] }], 100, 14, '<b class="num" style="font-size:18px">128</b>') + '<div class="legend" style="flex-direction:column;gap:6px"><span><i style="background:' + PROD_COLORS[0] + '"></i>농작물 74</span><span><i style="background:' + PROD_COLORS[1] + '"></i>가축 31</span><span><i style="background:' + PROD_COLORS[3] + '"></i>안전 23</span></div></div></div>' +
+    '<div class="card" style="background:linear-gradient(150deg,#f0f8f2,#fff)"><div class="card-h"><span class="card-ic ic-green">' + ic("sparkles") + '</span><h3>오늘의 팁</h3></div><p style="margin:0;color:var(--ink-2);font-size:13px;line-height:1.65">배 과수원은 <b>자기부담비율 20%</b> 선택 시 보험료가 평균 <b>18% 낮아져요.</b> 박순자 고객 상담 때 비교 설계를 보여주세요.</p></div>' +
+    "</div>";
+}
+
+/* 공용 데이터 (대시보드에서 참조) */
+const AUDIT = [
+  { who: "이수진", org: "상품기획부", at: "12.1 09:12", target: "농작물재해보험", field: "자기부담비율 옵션", before: "15·20·30·40%", after: "10·15·20·30·40%", type: "상품룰" },
+  { who: "최가영", org: "정보화팀", at: "12.1 08:40", target: "가입 단계 · 고지·동의", field: "안내문", before: "v12", after: "v13", type: "가입 단계" },
+  { who: "박지훈", org: "정보화팀", at: "11.30 17:55", target: "업무관리자 역할", field: "통계 다운로드 권한", before: "읽기", after: "쓰기", type: "권한" },
+  { who: "정우성", org: "상품기획부", at: "11.30 15:20", target: "농작업근로자안전보험", field: "가입 연령 상한", before: "75세", after: "80세", type: "상품룰" },
+  { who: "이수진", org: "상품기획부", at: "11.30 11:03", target: "가축재해보험", field: "방재시설 할인율", before: "5%", after: "7%", type: "상품룰" },
+  { who: "박지훈", org: "정보화팀", at: "11.29 18:30", target: "사이트 설정", field: "세션 만료 시간", before: "60분", after: "30분", type: "설정" },
+  { who: "최가영", org: "정보화팀", at: "11.29 10:15", target: "가입 단계 · 현장 사진 첨부", field: "사용 여부", before: "사용", after: "미사용", type: "가입 단계" },
+  { who: "김태호", org: "보안감사팀", at: "11.28 16:42", target: "경북지역본부 홍재민", field: "계정 상태", before: "잠금", after: "정상", type: "권한" }
+];
+const REVIEWS = [
+  { id: "CA-26-118311", cust: "박정자", prod: "농작물재해보험", item: "무화과 0.9ha", amt: "보험료 42만원", agent: "최도윤", due: "오늘", risk: "정상" },
+  { id: "CA-26-118295", cust: "김용택", prod: "가축재해보험", item: "한우 38두", amt: "보험료 186만원", agent: "배준호", due: "오늘", risk: "서류 보완" },
+  { id: "CA-26-118280", cust: "이순례", prod: "농작물재해보험", item: "고구마 2.1ha", amt: "보험료 64만원", agent: "한지우", due: "D-1", risk: "정상" },
+  { id: "CA-26-118266", cust: "조만수", prod: "농업인안전보험", item: "본인 1인", amt: "보험료 11만원", agent: "장예린", due: "D-2", risk: "정상" },
+  { id: "CA-26-118251", cust: "황금례", prod: "농작물재해보험", item: "매실 1.3ha", amt: "보험료 38만원", agent: "오세린", due: "D-2", risk: "고지 확인" }
+];
+
+/* ---------- 상품·보험룰 ---------- */
+const RULES = {
+  crop: {
+    age: [19, 85], regions: "all", items: [["사과", 1], ["배", 1], ["벼", 1], ["감귤", 1], ["단감", 1], ["포도", 1], ["복숭아", 1], ["고추", 1], ["마늘", 1], ["양파", 1], ["고구마", 1], ["무화과", 1], ["녹차", 0], ["블루베리", 0]],
+    deduct: [10, 15, 20, 30, 40], deductOn: [10, 20, 30, 40], deductNew: 10,
+    sale: [["과수 4종", 1.6, 3.8, "var(--green)"], ["벼·밭작물", 3.7, 6.9, "var(--leaf)"], ["월동 작물", 8.6, 11.5, "var(--sky)"]],
+    support: ["정부 50%", "지자체 20~40%", "농가 10~30%"]
+  },
+  live: { age: [19, 90], regions: "all", items: [["한우", 1], ["젖소", 1], ["양돈", 1], ["닭", 1], ["오리", 1], ["말", 1], ["꿀벌", 1], ["사슴", 0]], deduct: [5, 10, 20, 30], deductOn: [5, 10, 20], sale: [["연중 판매", 0, 12, "var(--soil)"]], support: ["정부 50%", "지자체 0~35%", "농가 15~50%"] },
+  income: { age: [19, 85], regions: ["전남", "경북", "충남", "전북", "경남", "제주"], items: [["콩", 1], ["양파", 1], ["마늘", 1], ["포도", 1], ["가을감자", 1], ["고구마", 1], ["양배추", 1], ["보리", 0]], deduct: [20, 30], deductOn: [20, 30], sale: [["양파·마늘", 8.5, 10.2, "var(--sky)"], ["콩·고구마", 4.5, 6.2, "var(--leaf)"]], support: ["정부 50%", "지자체 0~30%", "농가 20~50%"] },
+  farmer: { age: [15, 87], regions: "all", items: [["농업인 본인", 1], ["배우자", 1], ["영농 후계인", 1], ["농업법인 근로자", 1]], deduct: [0], deductOn: [0], sale: [["연중 판매", 0, 12, "var(--red)"]], support: ["정부 50%", "지자체 0~30%", "농가 20~50%"] },
+  worker: { age: [15, 80], regions: "all", items: [["일용 근로자", 1], ["외국인 계절근로자", 1], ["농업법인 근로자", 1]], deduct: [0], deductOn: [0], sale: [["연중 판매", 0, 12, "var(--amber)"]], support: ["정부 50%", "농가 50%"] },
+  machine: { age: [19, 90], regions: "all", items: [["트랙터", 1], ["콤바인", 1], ["이앙기", 1], ["농업용 드론", 1], ["승용관리기", 1], ["SS분무기", 1], ["베일러", 0]], deduct: [10, 20, 30], deductOn: [10, 20, 30], sale: [["연중 판매", 0, 12, "var(--violet)"]], support: ["정부 50%", "지자체 0~30%", "농가 20~50%"] },
+  aqua: { age: [19, 85], regions: ["전남", "경남", "충남", "제주", "강원", "경북"], items: [["넙치", 1], ["전복", 1], ["굴", 1], ["김", 1], ["미역", 1], ["우럭", 1], ["숭어", 0]], deduct: [10, 20, 30], deductOn: [20, 30], sale: [["판매 중지 (요율 재산정)", 9.2, 12, "var(--ink-4)"]], support: ["정부 50%", "지자체 0~30%", "어가 20~50%"] }
+};
+const ALL_REGIONS = ["경기", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주"];
+const DISCOUNTS = {
+  crop: [["할인", "방재시설 설치", "-5 ~ -30%", "방풍망·방상팬·관수시설 등"], ["할인", "무사고 연속 가입", "-5 ~ -30%", "최근 5년 손해율 기준"], ["할증", "손해율 과다", "+10 ~ +50%", "최근 5년 손해율 120% 초과"], ["할인", "친환경 인증 농가", "-3%", "유기·무농약 인증", 1]],
+  live: [["할인", "방재시설 설치", "-7%", "자동화재탐지·소방설비"], ["할인", "다년 무사고", "-5 ~ -15%", "3년 이상 무사고"], ["할증", "대형 축사", "+5%", "사육 규모 1,000두 이상"]],
+  def: [["할인", "다년 가입", "-5%", "3년 연속 가입"], ["할증", "고위험 작업", "+10%", "고소·중장비 작업 포함"]]
+};
+const VERSIONS = {
+  crop: [["v2027.1", "2027.01.01 적용 예정", "자기부담비율 10% 옵션 추가, 친환경 할인 신설", "이수진", "승인 대기"], ["v2026.3", "2026.07.01", "월동 작물 판매기간 조정", "이수진", "적용 중"], ["v2026.2", "2026.03.01", "무화과 품목 추가", "정우성", "종료"]],
+  def: [["현재 버전", "2026.07.01", "보험료율 정기 조정", "정우성", "적용 중"], ["이전 버전", "2026.01.01", "약관 문구 정비", "이수진", "종료"]]
+};
+state.approved = {};
+state.deductEdit = {};
+
+function renderProducts() {
+  const p = PRODUCTS.find((x) => x.id === state.prodId);
+  const r = RULES[p.id];
+  const pend = p.status[0] === "승인 대기" && !state.approved[p.id];
+  const approvedNow = state.approved[p.id];
+  const deductOn = state.deductEdit[p.id] || r.deductOn;
+  const disc = DISCOUNTS[p.id] || DISCOUNTS.def;
+  const vers = (VERSIONS[p.id] || VERSIONS.def).map((v, i) => (i === 0 && p.id !== "crop" ? [p.ver, v[1], v[2], v[3], v[4]] : v));
+  const pi = PRODUCTS.indexOf(p);
+  const steps = [["작성", "11.28 이수진"], ["부서 검토", "11.29 상품기획부장"], ["관리자 승인", approvedNow ? "12.1 박지훈" : "대기 중"], ["적용", "2027.01.01"]];
+  const cur = approvedNow ? 3 : 2;
+  const ageMin = r.age[0], ageMax = r.age[1], L = 0, H = 100;
+
+  const list = PRODUCTS.map((x) => {
+    const st = state.approved[x.id] ? ["승인 완료", "green"] : x.status;
+    return '<div class="prod-item ' + (x.id === p.id ? "on" : "") + '" data-pid="' + x.id + '"><span class="pi ' + x.ic + '">' + ic(x.icon) + '</span><div style="flex:1;min-width:0"><b>' + x.name + '</b><span>' + x.ver + " · 가입 " + fmt(x.subs) + "건</span></div>" + (st[0] !== "판매 중" ? chip(st[0], st[1]) : "") + "</div>";
+  }).join("");
+
+  const regs = r.regions === "all" ? ALL_REGIONS.map((x) => [x, 1]) : ALL_REGIONS.map((x) => [x, r.regions.includes(x) ? 1 : 0]);
+
+  return pageHead("상품·보험룰 설정", "설계사 사이트에서 사용하는 상품별 가입 조건과 보험료 규칙을 관리합니다.", '<button class="btn btn-ghost">' + ic("download") + '요율표 내려받기</button><button class="btn btn-primary">' + ic("plus") + "새 버전 만들기</button>") +
+    '<div class="split" style="grid-template-columns:320px minmax(0,1fr)">' +
+    '<div class="card sticky-panel" style="padding:16px"><div style="display:flex;align-items:center;padding:4px 6px 12px"><b style="font-size:15px">상품</b><span class="muted small" style="margin-left:6px">7종</span></div>' + list + "</div>" +
+    '<div style="display:flex;flex-direction:column;gap:16px">' +
+    '<div class="card" style="padding:24px 26px"><div style="display:flex;align-items:center;gap:16px"><span class="card-ic ' + p.ic + '" style="width:56px;height:56px;border-radius:18px">' + ic(p.icon) + '</span><div><div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;font-size:22px;letter-spacing:-.04em">' + p.name + "</h2>" + chip(approvedNow ? "승인 완료 · 적용 대기" : p.status[0], approvedNow ? "green" : p.status[1]) + '</div><div class="muted" style="margin-top:4px">' + p.cat + "보험 · " + p.ver + " · 유효계약 " + fmt(p.subs) + "건 · 비중 " + p.share + "%</div></div>" +
+    '<div style="margin-left:auto;display:flex;gap:8px">' + (pend ? '<button class="btn btn-danger" id="rejBtn">반려</button><button class="btn btn-primary" id="apvBtn">' + ic("check") + "변경 승인</button>" : '<button class="btn btn-ghost">' + ic("copy") + "복제</button><button class=\"btn btn-soft\">" + ic("pen") + "룰 편집</button>") + "</div></div>" +
+    (p.id === "crop" ? '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:22px;background:var(--surface-2);border:1px solid var(--line-2);border-radius:18px;padding:14px 18px">' + steps.map((s, i) => '<div style="display:flex;align-items:center;gap:10px"><span style="width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;flex:none;' + (i < cur ? "background:var(--green);color:#fff" : i === cur ? "background:#fff;color:var(--green);box-shadow:inset 0 0 0 2px var(--green)" : "background:var(--bg-2);color:var(--ink-4)") + '">' + (i < cur ? ic("check").replace('class="i"', 'class="i" style="width:14px;height:14px;stroke-width:3"') : i + 1) + '</span><div><b style="font-size:13px' + (i === cur ? ";color:var(--green)" : "") + '">' + s[0] + '</b><div class="muted small">' + s[1] + "</div></div>" + (i < 3 ? '<span style="flex:1;height:2px;margin:0 12px;border-radius:2px;background:' + (i < cur ? "var(--leaf)" : "var(--line)") + '"></span>' : "") + "</div>").join("") + "</div>" : "") +
+    "</div>" +
+
+    '<div class="rule-grid">' +
+    '<div class="rule-card"><h4>' + ic("user") + "가입 연령</h4>" +
+    '<div class="range-vis"><i style="left:' + (ageMin / H) * 100 + "%;right:" + (100 - (ageMax / H) * 100) + '%"></i><span class="knob" style="left:' + ageMin + '%"></span><span class="knob" style="left:' + ageMax + '%"></span><b style="left:' + ageMin + '%">만 ' + ageMin + '세</b><b style="left:' + ageMax + '%">만 ' + ageMax + "세</b></div>" +
+    '<div class="tick-row"><span>0</span><span>20</span><span>40</span><span>60</span><span>80</span><span>100세</span></div>' +
+    '<div class="muted small" style="margin-top:12px">' + (p.id === "worker" ? "변경 요청: 상한 75세 → 80세 (검토 중)" : "피보험자 기준 · 계약일 현재 만 나이") + "</div></div>" +
+
+    '<div class="rule-card"><h4>' + ic("wallet") + '보험료 지원 구조<span class="r muted small" style="font-weight:500">2027년 기준</span></h4>' +
+    '<div style="display:flex;height:40px;border-radius:12px;overflow:hidden;margin:6px 0 12px">' + r.support.map((s, i) => '<div style="flex:' + (i === 0 ? 50 : i === 1 ? 28 : 22) + ";background:" + ["var(--green)", "var(--leaf-2)", "var(--sky-soft)"][i] + ";color:" + (i === 0 ? "#fff" : "var(--forest)") + ';display:grid;place-items:center;font-size:12px;font-weight:700">' + s + "</div>").join("") + "</div>" +
+    '<div class="muted small">농가 자부담은 지자체 조례에 따라 달라집니다. 설계 화면에 지역별 지원율이 자동 적용됩니다.</div></div>' +
+
+    '<div class="rule-card"><h4>' + ic("pin") + "가입 가능 지역<span class=\"r muted small\" style=\"font-weight:500\">" + regs.filter((x) => x[1]).length + " / " + regs.length + "개 시·도</span></h4>" +
+    '<div class="tagwrap">' + regs.map((x) => '<span class="tag-t ' + (x[1] ? "on" : "") + '">' + x[0] + "</span>").join("") + "</div></div>" +
+
+    '<div class="rule-card"><h4>' + ic("sprout") + "가입 가능 품목·대상<span class=\"r muted small\" style=\"font-weight:500\">" + r.items.filter((x) => x[1]).length + "개 사용</span></h4>" +
+    '<div class="tagwrap">' + r.items.map((x) => '<span class="tag-t ' + (x[1] ? "on" : "") + '">' + (x[1] ? "" : "+ ") + x[0] + "</span>").join("") + "</div></div>" +
+
+    '<div class="rule-card" style="grid-column:span 2"><h4>' + ic("sliders") + '보험료 할인·할증 규칙<span class="r"><button class="btn btn-ghost sm">' + ic("plus") + "규칙 추가</button></span></h4>" +
+    '<table class="tbl"><thead><tr><th>구분</th><th>규칙</th><th>적용 조건</th><th class="r">적용률</th><th>상태</th></tr></thead><tbody>' +
+    disc.map((d) => "<tr><td>" + chip(d[0], d[0] === "할인" ? "green" : "red", true) + '</td><td style="font-weight:600">' + d[1] + '</td><td class="muted">' + d[3] + '</td><td class="r num" style="font-weight:700;color:' + (d[0] === "할인" ? "var(--green)" : "var(--red)") + '">' + d[2] + "</td><td>" + (d[4] ? chip("신규 · 승인 대기", "amber") : chip("적용 중", "gray", true)) + "</td></tr>").join("") +
+    "</tbody></table></div>" +
+
+    '<div class="rule-card"><h4>' + ic("target") + '자기부담비율 옵션<span class="r muted small" style="font-weight:500">눌러서 사용/해제</span></h4>' +
+    (r.deduct[0] === 0 ? '<div class="muted" style="padding:14px 0">정액 보장 상품으로 자기부담비율이 없습니다.</div>' :
+      '<div class="opt-row">' + r.deduct.map((d) => '<button class="opt ' + (deductOn.includes(d) ? "on" : "") + '" data-ded="' + d + '">' + d + "%<small>" + (r.deductNew === d ? "신규" : deductOn.includes(d) ? "사용" : "미사용") + "</small></button>").join("") + "</div>") +
+    '<div class="muted small" style="margin-top:12px">기본 선택값: ' + (r.deduct[0] === 0 ? "-" : (deductOn.includes(20) ? 20 : deductOn[0]) + "%") + "</div></div>" +
+
+    '<div class="rule-card"><h4>' + ic("calendar") + "판매 기간<span class=\"r muted small\" style=\"font-weight:500\">2026년</span></h4>" +
+    r.sale.map((s, si) => '<div style="display:flex;align-items:center;gap:10px;margin-top:' + (si ? 4 : 18) + 'px"><span class="small" style="width:96px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + s[0] + '</span><div class="timeline-h' + (si ? " nolbl" : "") + '" style="flex:1;height:28px;margin:0"><div class="track" style="top:9px"></div><div class="span" style="top:9px;left:' + (s[1] / 12) * 100 + "%;width:" + ((s[2] - s[1]) / 12) * 100 + "%;background:" + s[3] + '"></div><div class="today" style="left:' + (11 / 12) * 100 + '%;top:2px;bottom:2px"></div></div></div>').join("") +
+    '<div class="tick-row" style="margin-left:106px;margin-top:6px"><span>1월</span><span>3월</span><span>5월</span><span>7월</span><span>9월</span><span>11월</span></div></div>' +
+
+    '<div class="rule-card" style="grid-column:span 2"><h4>' + ic("history") + "버전·적용 이력</h4>" +
+    vers.map((v, i) => '<div class="ver-item ' + (v[4] === "종료" ? "old" : "") + '"><span class="dotc" style="' + (v[4] === "승인 대기" && !approvedNow ? "background:var(--amber);box-shadow:0 0 0 4px var(--amber-soft)" : "") + '"></span><div style="flex:1"><div style="display:flex;gap:8px;align-items:center"><b>' + v[0] + '</b><span class="muted small">' + v[1] + "</span>" + chip(i === 0 && approvedNow ? "승인 완료" : v[4], v[4] === "적용 중" ? "green" : v[4] === "승인 대기" ? (approvedNow ? "green" : "amber") : "gray", true) + '</div><div class="small" style="color:var(--ink-2);margin-top:2px">' + v[2] + ' <span class="muted">· ' + v[3] + "</span></div></div></div>").join("") +
+    "</div>" +
+    "</div></div></div>";
+}
+function bindProducts() {
+  $$(".prod-item").forEach((el) => (el.onclick = () => { state.prodId = el.dataset.pid; render(true); }));
+  $$("[data-ded]").forEach((b) => (b.onclick = () => {
+    const pid = state.prodId, cur = (state.deductEdit[pid] || RULES[pid].deductOn).slice();
+    const d = +b.dataset.ded, i = cur.indexOf(d);
+    if (i >= 0) { if (cur.length === 1) return toast("최소 한 개의 옵션은 사용해야 합니다"); cur.splice(i, 1); } else { cur.push(d); cur.sort((a, c) => a - c); }
+    state.deductEdit[pid] = cur;
+    render(false);
+    toast("자기부담비율 " + d + "% 옵션을 " + (i >= 0 ? "해제" : "사용") + "으로 바꿨습니다 (임시 저장)");
+  }));
+  const a = $("#apvBtn");
+  if (a) a.onclick = () => { state.approved[state.prodId] = true; render(false); toast("v2027.1 변경을 승인했습니다 · 2027.1.1 자동 적용"); };
+  const rj = $("#rejBtn");
+  if (rj) rj.onclick = () => toast("반려 사유 입력 창은 시안 범위 외입니다");
+}
+
+/* ---------- 가입 단계 관리 ---------- */
+const FTYPES = ["텍스트", "숫자", "날짜", "선택", "주소", "본인인증", "체크", "서명", "파일"];
+const STEPS = [
+  { name: "상품 선택", desc: "가입할 보험 상품과 가입 유형을 고릅니다", on: true, guide: "고객님께 맞는 보험 상품을 선택해 주세요. 품목에 따라 가입 가능한 상품이 달라집니다.", fields: [["보험 상품", "선택", 1], ["가입 유형", "선택", 1]] },
+  { name: "고객 본인확인", desc: "휴대폰·신분증으로 본인을 확인합니다", on: true, guide: "고객님 명의의 휴대폰으로 본인인증을 진행합니다. 인증이 어려우면 신분증 촬영으로 대체할 수 있어요.", fields: [["성명", "텍스트", 1], ["생년월일", "날짜", 1], ["휴대전화", "숫자", 1], ["본인인증", "본인인증", 1]] },
+  { name: "농지·가축 정보", desc: "보험 목적물의 위치와 규모를 입력합니다", on: true, guide: "농지 소재지와 재배 품목을 입력해 주세요. 농업경영체 등록 정보가 있으면 자동으로 불러옵니다.", fields: [["농지 소재지", "주소", 1], ["재배 품목", "선택", 1], ["재배 면적(㎡)", "숫자", 1], ["경작 형태", "선택", 0]] },
+  { name: "보장 설계", desc: "가입금액과 자기부담비율을 정합니다", on: true, guide: "보험 가입금액과 자기부담비율을 선택하면 보험료가 바로 계산됩니다. 정부·지자체 지원금이 자동 반영돼요.", fields: [["보험 가입금액", "숫자", 1], ["자기부담비율", "선택", 1], ["특약 선택", "체크", 0]] },
+  { name: "고지·동의", desc: "계약 전 알릴 의무와 약관 동의", on: true, guide: "아래 내용을 고객님께 충분히 설명하고 확인을 받아 주세요. 사실과 다르게 알리면 보험금 지급이 제한될 수 있습니다.", fields: [["계약 전 알릴 의무", "체크", 1], ["개인정보 수집·이용 동의", "체크", 1], ["상품설명서 수령 확인", "체크", 1]] },
+  { name: "현장 사진 첨부", desc: "농지·시설 사진을 올립니다", on: false, guide: "필요한 경우 농지 전경과 방재시설 사진을 첨부해 주세요.", fields: [["농지 전경 사진", "파일", 0], ["방재시설 사진", "파일", 0]] },
+  { name: "전자서명", desc: "태블릿에 직접 서명합니다", on: true, guide: "청약 내용을 마지막으로 확인한 뒤 아래 칸에 서명해 주세요.", fields: [["청약서 서명", "서명", 1]] },
+  { name: "보험료 납입", desc: "납입 방법을 선택하고 결제합니다", on: true, guide: "농가 부담 보험료만 납입하시면 됩니다. 계좌 자동이체 또는 카드로 낼 수 있어요.", fields: [["납입 방법", "선택", 1], ["계좌·카드 정보", "텍스트", 1]] }
+];
+
+function renderSteps() {
+  const sel = STEPS[state.stepSel];
+  const list = STEPS.map((s, i) => '<div class="step-item ' + (i === state.stepSel ? "on " : "") + (s.on ? "" : "off") + '" data-si="' + i + '"><span class="grip">' + ic("grip") + '</span><span class="step-no">' + (i + 1) + '</span><div class="grow" style="flex:1;min-width:0"><b>' + s.name + "</b><span>필드 " + s.fields.length + "개" + (s.on ? "" : " · 사용 안 함") + '</span></div><div style="display:flex;flex-direction:column"><button class="mv" data-up="' + i + '" ' + (i === 0 ? "disabled" : "") + ' title="위로">' + ic("chevU") + '</button><button class="mv" data-dn="' + i + '" ' + (i === STEPS.length - 1 ? "disabled" : "") + ' title="아래로">' + ic("chevD") + '</button></div><span class="sw ' + (s.on ? "on" : "") + '" data-sw="' + i + '"></span></div>').join("");
+  const flds = sel.fields.map((f, k) => '<div class="fld-row"><span class="grip" style="color:var(--ink-4)">' + ic("grip") + '</span><input class="inp" style="height:34px;border-radius:9px" value="' + f[0] + '" data-fl="' + k + '"/><select class="sel-inp" style="height:34px;border-radius:9px;padding:0 8px" data-ft="' + k + '">' + FTYPES.map((t) => "<option" + (t === f[1] ? " selected" : "") + ">" + t + "</option>").join("") + '</select><span class="req ' + (f[2] ? "on" : "off") + '" data-rq="' + k + '">' + (f[2] ? "필수" : "선택") + '</span><button class="mv" data-del="' + k + '" title="삭제">' + ic("trash") + "</button></div>").join("");
+  return pageHead("가입 단계 화면 관리", "설계사 태블릿에서 고객이 거치는 가입 단계를 편집합니다. 변경 내용은 오른쪽 미리보기에 바로 반영됩니다.", '<div class="seg" id="stepProd">' + ["농작물재해보험", "가축재해보험", "농업인안전보험"].map((n) => '<button class="' + (n === state.stepProd ? "on" : "") + '">' + n + "</button>").join("") + '</div><button class="btn btn-primary" id="deployBtn">' + ic("send") + "배포하기</button>") +
+    '<div class="split" style="grid-template-columns:340px minmax(0,1fr) 440px">' +
+    '<div class="card" style="padding:18px"><div class="card-h"><h3>가입 단계</h3><span class="sub">' + STEPS.filter((s) => s.on).length + "단계 사용 중</span></div>" + list +
+    '<button class="btn btn-ghost" style="width:100%;margin-top:12px;border-style:dashed">' + ic("plus") + "단계 추가</button>" +
+    '<div class="muted small" style="margin-top:14px;display:flex;gap:6px;align-items:center">' + ic("clock") + "마지막 배포 v12 · 11.29 최가영</div></div>" +
+
+    '<div class="card" style="padding:24px"><div class="card-h"><span class="step-no" style="width:36px;height:36px;border-radius:12px;font-size:15px">' + (state.stepSel + 1) + '</span><div><h3 style="font-size:17px">' + sel.name + '</h3><div class="sub">' + sel.desc + '</div></div><div class="r">' + (sel.on ? chip("사용 중", "green") : chip("사용 안 함", "gray")) + "</div></div>" +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px"><div class="field"><label>단계 이름</label><input class="inp" id="stName" value="' + sel.name + '"/></div><div class="field"><label>짧은 설명</label><input class="inp" id="stDesc" value="' + sel.desc + '"/></div></div>' +
+    '<div class="field" style="margin-top:14px"><label>고객 안내문</label><textarea class="txt" id="stGuide">' + sel.guide + '</textarea><span class="muted small" id="guideLen">' + sel.guide.length + " / 200자</span></div>" +
+    '<div class="sec-t" style="margin-top:22px">입력 항목 <span class="muted" style="font-weight:500">' + sel.fields.length + '개</span><span class="r"><button class="btn btn-soft sm" id="addFld">' + ic("plus") + "항목 추가</button></span></div>" +
+    '<div style="display:grid;grid-template-columns:22px 1fr 130px 70px 30px;gap:10px;padding:0 12px 6px" class="muted small"><span></span><span>항목 이름</span><span>입력 형식</span><span>필수</span><span></span></div>' +
+    '<div id="fldBox">' + flds + "</div>" +
+    '<div style="margin-top:20px;padding:14px 16px;border-radius:14px;background:var(--sky-soft);color:#245f96;font-size:12.5px;display:flex;gap:10px">' + ic("alert") + "<span>필수 항목을 바꾸면 진행 중인 청약 " + (state.stepSel === 4 ? "12" : "8") + "건은 기존 화면으로 마무리되고, 새 청약부터 적용됩니다.</span></div>" +
+    "</div>" +
+
+    '<div class="sticky-panel"><div style="display:flex;align-items:center;margin-bottom:12px"><b style="display:flex;gap:6px;align-items:center">' + ic("tablet") + '태블릿 미리보기</b><span class="muted small" style="margin-left:auto">설계사 사이트 · 10.9인치</span></div><div class="tablet"><div class="scr" id="tabScr">' + tabletScreen() + "</div></div>" +
+    '<div style="display:flex;justify-content:center;gap:8px;margin-top:14px"><button class="btn btn-ghost sm" id="pvPrev">' + ic("chevL") + '이전 단계</button><button class="btn btn-ghost sm" id="pvNext">다음 단계' + ic("chevR") + "</button></div></div>" +
+    "</div>";
+}
+function tabletScreen() {
+  const on = STEPS.map((s, i) => [s, i]).filter((x) => x[0].on);
+  const sel = STEPS[state.stepSel];
+  const pos = on.findIndex((x) => x[1] === state.stepSel);
+  const fld = (f) => {
+    const lbl = "<label>" + f[0] + (f[2] ? "<em>*</em>" : "") + "</label>";
+    if (f[1] === "체크") return '<div class="t-fld" style="display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 10px"><span style="width:16px;height:16px;border-radius:5px;border:1.5px solid var(--leaf);flex:none"></span><span style="font-size:11px;font-weight:600">' + f[0] + (f[2] ? ' <em style="color:var(--red);font-style:normal">(필수)</em>' : "") + '</span><span style="margin-left:auto;color:var(--ink-4);font-size:10px">보기 ›</span></div>';
+    if (f[1] === "서명") return '<div class="t-fld">' + lbl + '<div style="height:120px;justify-content:center;border-style:dashed;color:var(--ink-4)">여기에 서명해 주세요</div></div>';
+    if (f[1] === "파일") return '<div class="t-fld">' + lbl + '<div style="height:60px;justify-content:center;border-style:dashed">+ 사진 촬영 또는 선택</div></div>';
+    if (f[1] === "본인인증") return '<div class="t-fld">' + lbl + '<div style="gap:6px;background:var(--mint);border-color:var(--mint-2);color:var(--forest);font-weight:700;justify-content:center">휴대폰 본인인증 시작</div></div>';
+    const ph = { 텍스트: "입력해 주세요", 숫자: "숫자만 입력", 날짜: "YYYY.MM.DD", 선택: "선택해 주세요  ▾", 주소: "주소 검색  ⌕" }[f[1]] || "";
+    return '<div class="t-fld">' + lbl + "<div>" + ph + "</div></div>";
+  };
+  return '<div class="t-top"><span style="width:18px;height:18px;border-radius:6px;background:var(--green);display:grid;place-items:center;color:#fff">' + ic("leaf").replace('class="i"', 'class="i" style="width:11px;height:11px"') + "</span>APFS 보험설계 · " + state.stepProd + '<span class="t-step">' + (sel.on ? pos + 1 + " / " + on.length : "미사용 단계") + "</span></div>" +
+    '<div class="t-prog">' + on.map((x, k) => '<i class="' + (k < pos ? "done" : k === pos ? "cur" : "") + '"></i>').join("") + "</div>" +
+    '<div class="t-body" ' + (sel.on ? "" : 'style="opacity:.45"') + '><div style="font-size:10.5px;font-weight:700;color:var(--green);margin-bottom:4px">STEP ' + (sel.on ? pos + 1 : "-") + "</div><h5>" + sel.name + "</h5><p>" + sel.guide + "</p>" + sel.fields.map(fld).join("") + "</div>" +
+    '<div class="t-foot"><span class="g">이전</span><span class="p">' + (pos === on.length - 1 ? "납입하고 가입 완료" : "다음") + "</span></div>";
+}
+function bindSteps() {
+  const re = () => render(false);
+  $$(".step-item").forEach((el) => (el.onclick = (e) => {
+    if (e.target.closest("[data-up],[data-dn],[data-sw]")) return;
+    state.stepSel = +el.dataset.si; re();
+  }));
+  const move = (i, j) => { const t = STEPS[i]; STEPS[i] = STEPS[j]; STEPS[j] = t; state.stepSel = j; re(); toast("'" + t.name + "' 단계를 " + (j + 1) + "번째로 옮겼습니다"); };
+  $$("[data-up]").forEach((b) => (b.onclick = () => move(+b.dataset.up, +b.dataset.up - 1)));
+  $$("[data-dn]").forEach((b) => (b.onclick = () => move(+b.dataset.dn, +b.dataset.dn + 1)));
+  $$("[data-sw]").forEach((b) => (b.onclick = () => { const s = STEPS[+b.dataset.sw]; s.on = !s.on; state.stepSel = +b.dataset.sw; re(); toast("'" + s.name + "' 단계를 " + (s.on ? "사용" : "사용 안 함") + "으로 바꿨습니다"); }));
+  const sel = STEPS[state.stepSel];
+  const live = () => { $("#tabScr").innerHTML = tabletScreen(); };
+  $("#stName").oninput = (e) => { sel.name = e.target.value; live(); const el = $('.step-item[data-si="' + state.stepSel + '"] b'); if (el) el.textContent = sel.name; };
+  $("#stDesc").oninput = (e) => { sel.desc = e.target.value; };
+  $("#stGuide").oninput = (e) => { sel.guide = e.target.value; $("#guideLen").textContent = sel.guide.length + " / 200자"; live(); };
+  $$("[data-fl]").forEach((x) => (x.oninput = () => { sel.fields[+x.dataset.fl][0] = x.value; live(); }));
+  $$("[data-ft]").forEach((x) => (x.onchange = () => { sel.fields[+x.dataset.ft][1] = x.value; live(); }));
+  $$("[data-rq]").forEach((x) => (x.onclick = () => { const f = sel.fields[+x.dataset.rq]; f[2] = f[2] ? 0 : 1; re(); }));
+  $$("[data-del]").forEach((x) => (x.onclick = () => { sel.fields.splice(+x.dataset.del, 1); re(); }));
+  $("#addFld").onclick = () => { sel.fields.push(["새 항목", "텍스트", 0]); re(); };
+  $$("#stepProd button").forEach((b) => (b.onclick = () => { state.stepProd = b.textContent; re(); }));
+  const go = (dir) => { let i = state.stepSel; do { i += dir; } while (i >= 0 && i < STEPS.length && !STEPS[i].on); if (i >= 0 && i < STEPS.length) { state.stepSel = i; re(); } };
+  $("#pvPrev").onclick = () => go(-1);
+  $("#pvNext").onclick = () => go(1);
+  $("#deployBtn").onclick = () => toast("가입 단계 v13 배포를 요청했습니다 · 시스템관리자 승인 후 반영");
+}
+
+/* ---------- 고객 관리 ---------- */
+function scopeBanner(R, title, desc, stats) {
+  return '<div class="scope-banner rise"><span class="card-ic ic-green">' + ic(R.icon) + "</span><div><b>" + title + "</b><span>" + desc + '</span></div><div class="stats">' + stats.map((s) => '<div><b class="num">' + s[1] + "</b><br/><span>" + s[0] + "</span></div>").join("") + "</div></div>";
+}
+function custContracts(c) {
+  const prods = [c.prod, "농업인안전보험", "농기계종합보험"].slice(0, c.contracts);
+  return prods.map((p, i) => ({
+    no: "AP-" + (2026 - i) + "-" + String(100000 + c.id * 731 + i * 17).slice(-6),
+    prod: p,
+    obj: i === 0 ? c.item + (/한우|양돈/.test(c.item) ? " " + (20 + (c.id % 40)) + "두" : " " + (0.6 + (c.id % 9) * 0.4).toFixed(1) + "ha") : i === 1 ? "본인" : "트랙터 1대",
+    prem: i === 0 ? c.premium : i === 1 ? 108000 : 236000,
+    st: i === 0 ? c.st : ["정상", "green"]
+  }));
+}
+function renderCustomers() {
+  const R = ROLES[state.role];
+  const all = scopedCustomers(state.role);
+  const counts = {};
+  all.forEach((c) => (counts[c.st[0]] = (counts[c.st[0]] || 0) + 1));
+  const q = state.custQuery;
+  let rows = all.filter((c) => state.custFilter === "전체" || c.st[0] === state.custFilter);
+  if (q) rows = rows.filter((c) => (c.name + c.area + c.item + c.agent + c.prod).includes(q));
+  if (!state.custId || !all.find((c) => c.id === state.custId)) state.custId = (rows[0] || all[0]).id;
+  const c = all.find((x) => x.id === state.custId);
+  const showAgent = state.role !== "agent";
+  const title = { admin: "전체 고객", manager: "팀 고객", agent: "내 고객" }[state.role];
+  const desc = { admin: "전국 9개 지역본부의 모든 고객을 조회합니다.", manager: "전남지역본부 영업1팀 설계사 12명이 담당하는 고객입니다.", agent: "이서준 설계사가 담당하는 고객만 보입니다." }[state.role];
+  const banner = {
+    admin: scopeBanner(R, "전체 고객 48,920명", "조회 범위 · 전국 · 모든 설계사", [["이번 달 신규", "1,204"], ["갱신 예정", "3,318"], ["청약 진행", "862"]]),
+    manager: scopeBanner(R, "우리 팀 고객 1,486명", "조회 범위 · 전남지역본부 영업1팀 · 설계사 12명", [["이번 달 신규", "38"], ["갱신 예정", "104"], ["청약 진행", "41"]]),
+    agent: scopeBanner(R, "내 고객 128명", "조회 범위 · 나주지점 · 내가 담당한 고객", [["이번 달 신규", "9"], ["갱신 예정", "5"], ["청약 진행", "8"]])
+  }[state.role];
+  const filters = ["전체", "갱신 예정", "청약 진행", "만기 임박", "정상"];
+  const ct = custContracts(c);
+  const memos = [
+    ["12.01 09:40 · " + c.agent, c.item + " 작황 양호. 내년 가입금액 10% 상향 희망, 비교 설계 2안 전달 예정."],
+    ["11.18 15:10 · " + c.agent, "방풍망 설치 완료 — 방재시설 할인 적용 가능 여부 확인 요청."],
+    ["10.07 11:00 · " + c.agent, "태풍 피해 사고 접수 안내. 손해평가 일정 고객과 조율 완료."]
+  ];
+  const dday = Math.round((new Date(c.renew) - new Date("2026-12-01")) / 86400000);
+
+  return pageHead(title, desc, '<button class="btn btn-ghost">' + ic("download") + "엑셀 내려받기</button>" + (state.role === "agent" ? '<button class="btn btn-primary">' + ic("plus") + "고객 등록</button>" : "")) +
+    banner +
+    '<div class="split" style="grid-template-columns:minmax(0,1fr) 420px">' +
+    '<div class="card" style="padding:20px 22px"><div class="filter-bar">' +
+    filters.map((f) => '<button class="fchip ' + (state.custFilter === f ? "on" : "") + '" data-cf="' + f + '">' + f + '<span class="n">' + (f === "전체" ? all.length : counts[f] || 0) + "</span></button>").join("") +
+    '<label class="mini-search">' + ic("search") + '<input id="custQ" placeholder="이름·지역·품목 검색" value="' + q + '"/></label></div>' +
+    '<table class="tbl"><thead><tr><th>고객</th><th>지역</th><th>품목 · 상품</th><th>상태</th><th class="r">연 보험료</th><th>다음 갱신</th>' + (showAgent ? "<th>담당 설계사</th>" : "") + "</tr></thead><tbody>" +
+    (rows.length ? rows.map((x) => '<tr class="click ' + (x.id === c.id ? "sel" : "") + '" data-cid="' + x.id + '"><td><div class="who-cell">' + av(x.name) + "<div><b>" + x.name + "</b><span>만 " + x.age + "세 · " + x.since + "년 가입</span></div></div></td><td>" + x.area.split(" ").slice(1).join(" ") + '<div class="muted small">' + x.area.split(" ")[0] + "</div></td><td><b style=\"font-weight:600\">" + x.item + '</b><div class="muted small">' + x.prod + "</div></td><td>" + chip(x.st[0], x.st[1]) + '</td><td class="r num" style="font-weight:600">' + fmt(x.premium) + '원</td><td class="num">' + x.renew.replace(/-/g, ".") + "</td>" + (showAgent ? '<td><div class="who-cell">' + av(x.agent, "sm") + "<span style=\"color:var(--ink-2);font-size:13px\">" + x.agent + "</span></div></td>" : "") + "</tr>").join("") : '<tr><td colspan="7" style="text-align:center;padding:48px;color:var(--ink-3)">조건에 맞는 고객이 없습니다</td></tr>') +
+    "</tbody></table>" +
+    '<div style="display:flex;align-items:center;margin-top:14px" class="muted small">표시 ' + rows.length + "명 / " + R.custLabel + " " + fmt(R.custTotal) + '명<span style="margin-left:auto;display:flex;gap:4px">' + [1, 2, 3, 4, 5].map((n) => '<button class="mv" style="width:30px;height:30px;' + (n === 1 ? "background:var(--mint);color:var(--forest);font-weight:700" : "") + '">' + n + "</button>").join("") + "</span></div></div>" +
+
+    '<div class="card sticky-panel" id="custDetail" style="padding:22px;max-height:calc(100vh - 110px);overflow:auto">' +
+    '<div class="detail-hero">' + av(c.name, "xl") + '<div style="flex:1"><div style="display:flex;align-items:center;gap:8px"><h3>' + c.name + "</h3>" + chip(c.st[0], c.st[1]) + '</div><div class="muted small" style="margin-top:4px;display:flex;gap:10px"><span>만 ' + c.age + "세</span><span>" + c.phone + '</span></div><div class="muted small" style="display:flex;gap:4px;align-items:center;margin-top:2px">' + ic("pin").replace('class="i"', 'class="i" style="width:13px;height:13px"') + c.area + "</div></div></div>" +
+    '<div class="mini-stats"><div><span>유효 계약</span><b class="num">' + ct.length + '건</b></div><div><span>연 보험료</span><b class="num">' + fmt(Math.round(ct.reduce((a, x) => a + x.prem, 0) / 10000)) + '만원</b></div><div><span>담당</span><b>' + c.agent + "</b></div></div>" +
+    '<div style="display:flex;gap:8px"><button class="btn btn-primary" style="flex:1">' + ic("phone") + '전화 걸기</button><button class="btn btn-ghost" style="flex:1">' + ic("pen") + "새 설계</button></div>" +
+    '<div class="sec-t">' + ic("file") + "계약 " + ct.length + "건</div>" +
+    ct.map((k) => '<div class="contract"><span class="card-ic ' + (PRODUCTS.find((p) => p.name === k.prod) || PRODUCTS[0]).ic + '">' + ic((PRODUCTS.find((p) => p.name === k.prod) || PRODUCTS[0]).icon) + '</span><div style="flex:1;min-width:0"><b style="font-size:13px">' + k.prod + '</b><div class="muted small">' + k.no + " · " + k.obj + '</div></div><div style="text-align:right"><b class="num" style="font-size:13px">' + fmt(k.prem) + "원</b><div>" + chip(k.st[0], k.st[1], true) + "</div></div></div>").join("") +
+    '<div class="sec-t">' + ic("calendar") + "갱신 일정</div>" +
+    '<div style="display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:' + (dday <= 14 ? "var(--amber-soft)" : "var(--surface-2)") + ';border:1px solid var(--line-2)"><div style="text-align:center;min-width:54px"><div class="muted small">D-day</div><b class="num" style="font-size:22px;color:' + (dday <= 14 ? "#b8761a" : "var(--ink)") + '">D-' + dday + '</b></div><div style="flex:1"><b style="font-size:13px">' + c.prod + ' 갱신</b><div class="muted small">' + c.renew.replace(/-/g, ".") + " 만기 · 안내 문자 " + (dday <= 14 ? "발송 완료" : "예약됨 (D-14)") + '</div></div><button class="btn btn-soft sm">일정 잡기</button></div>' +
+    '<div class="sec-t">' + ic("message") + '상담 메모<span class="r"><button class="link-more">+ 메모 추가</button></span></div>' +
+    memos.map((m) => '<div class="memo"><b>' + m[0] + "</b><p>" + m[1] + "</p></div>").join("") +
+    "</div></div>";
+}
+function bindCustomers() {
+  $$("[data-cf]").forEach((b) => (b.onclick = () => { state.custFilter = b.dataset.cf; render(false); }));
+  $$("tr[data-cid]").forEach((tr) => (tr.onclick = () => {
+    state.custId = +tr.dataset.cid; render(false);
+    const d = $("#custDetail"); if (d) { d.style.animation = "none"; void d.offsetWidth; d.style.animation = "rise .45s var(--ease) both"; }
+  }));
+  const qi = $("#custQ");
+  if (qi) {
+    qi.oninput = () => {
+      state.custQuery = qi.value;
+      clearTimeout(qi._t);
+      qi._t = setTimeout(() => { const pos = qi.selectionStart; render(false); const n = $("#custQ"); n.focus(); n.setSelectionRange(pos, pos); }, 250);
+    };
+  }
+}
+
+/* ---------- 실적·통계 ---------- */
+function renderStats() {
+  const R = ROLES[state.role];
+  const k = { admin: 1, manager: 0.0862, agent: 0.0054 }[state.role];
+  const per = state.statPeriod;
+  const pk = { "이번 달": 0.118, "이번 분기": 0.31, "올해": 1 }[per];
+  const total = Math.round(40706 * k * pk);
+  const prem = (824 * 1.0 * k * pk * 1.15).toFixed(state.role === "agent" ? 1 : 0);
+  const labels = per === "이번 달" ? ["1주", "2주", "3주", "4주", "5주"] : per === "이번 분기" ? ["10월", "11월", "12월"] : ["1월", "2월", "3월", "4월", "5월", "6월", "7월", "8월", "9월", "10월", "11월", "12월"];
+  const base = per === "올해" ? [2120, 2480, 3960, 4310, 3880, 3120, 2640, 2380, 2950, 3720, 4310, 4826] : per === "이번 분기" ? [3720, 4310, 4826] : [980, 1120, 1240, 1060, 426];
+  const cur = base.map((v) => Math.max(1, Math.round(v * k)));
+  const prev = cur.map((v, i) => Math.round(v * (0.86 + ((i * 7) % 5) * 0.03)));
+  const dims = { admin: ["상품별", "지역별", "설계사별"], manager: ["상품별", "설계사별", "지점별"], agent: ["상품별", "지역별", "월별"] }[state.role];
+  if (!dims.includes(state.statDim)) state.statDim = dims[0];
+  let breakdown;
+  if (state.statDim === "상품별") breakdown = PRODUCTS.map((p, i) => [p.name, Math.round(total * p.share / 100), PROD_COLORS[i]]);
+  else if (state.statDim === "지역별") breakdown = (state.role === "agent" ? [["왕곡면", 31], ["노안면", 28], ["금천면", 22], ["다시면", 19], ["공산면", 16], ["봉황면", 12]] : [["전남", 27.7], ["경북", 24.2], ["충남", 17.5], ["전북", 16.1], ["경남", 13.5], ["충북", 7.4], ["강원", 5.9], ["제주", 4.1], ["경기", 2.2]]).map((x, i) => [x[0], Math.round(total * x[1] / (state.role === "agent" ? 128 : 118.6)), i < 3 ? "var(--green)" : "var(--sky)"]);
+  else if (state.statDim === "설계사별") breakdown = (state.role === "manager" ? TEAM.map((t) => [t.name + " · " + t.branch, t.done * 11, "var(--green)"]) : [["한지우 · 전남 해남", 412], ["홍재민 · 경북 상주", 398], ["문소희 · 충남 논산", 371], ["고은비 · 제주 서귀포", 344], ["정하은 · 전남 나주", 331], ["강현우 · 경남 진주", 318], ["유지아 · 전북 김제", 296], ["남궁철 · 강원 횡성", 270]].map((x) => [x[0], x[1], "var(--green)"]));
+  else if (state.statDim === "지점별") breakdown = [["나주지점", 54], ["해남지점", 34], ["영암지점", 28], ["강진지점", 29], ["보성지점", 26], ["화순지점", 24], ["무안지점", 22], ["담양지점", 20], ["순천지점", 19], ["고흥지점", 17], ["장성지점", 15]].sort((a, b) => b[1] - a[1]).map((x) => [x[0], x[1] * 11, "var(--green)"]);
+  else breakdown = cur.map((v, i) => [labels[i], v, "var(--green)"]);
+  breakdown.sort((a, b) => b[1] - a[1]);
+  const bmax = breakdown[0][1];
+  const title = { admin: "전체 통계", manager: "팀 실적·통계", agent: "내 실적" }[state.role];
+  const scopeTxt = { admin: "전국 · 전체 설계사 342명", manager: "전남지역본부 영업1팀 · 설계사 12명", agent: "이서준 설계사 본인 실적" }[state.role];
+
+  return pageHead(title, "조회 범위 · " + scopeTxt, '<div class="seg" id="perSeg">' + ["이번 달", "이번 분기", "올해"].map((p) => '<button class="' + (p === per ? "on" : "") + '">' + p + "</button>").join("") + '</div><button class="btn btn-ghost">' + ic("calendar") + "2026.01.01 – 2026.12.01</button><button class=\"btn btn-ghost\">" + ic("download") + "내려받기</button>") +
+    '<div class="bento" style="grid-auto-rows:auto">' +
+    kpi("청약 건수", "file", "ic-green", fmt(total), "건", 9.6, "전년 동기 " + fmt(Math.round(total / 1.096)) + "건", cur.length > 3 ? cur.slice(-8) : [cur[0] * 0.8, cur[0] * 0.9, ...cur]) +
+    kpi("수입보험료", "wallet", "ic-sky", state.role === "agent" ? fmt(Math.round(prem * 100)) : fmt(prem), state.role === "agent" ? "만원" : "억원", 7.8, "농가 부담분 기준", [3, 4, 4, 5, 6, 6, 7, 8], "var(--sky)") +
+    kpi("평균 보험료", "target", "ic-soil", state.role === "agent" ? "30.2" : "48.6", "만원", -1.2, "건당 농가 부담", [52, 51, 50, 50, 49, 49, 48, 48.6], "var(--soil)") +
+    kpi("청약 완료율", "check", "ic-violet", state.role === "manager" ? "91.4" : state.role === "agent" ? "88.0" : "89.7", "%", 2.1, "접수 대비 납입 완료", [84, 85, 86, 86, 87, 88, 89, 89.7], "var(--violet)") +
+    '<div class="card c3"><div class="card-h"><span class="card-ic ic-green">' + ic("activity") + '</span><div><h3>청약 추이</h3><div class="sub">' + per + " · 전년 동기 비교</div></div><div class=\"r\"><div class=\"legend\"><span><i style=\"background:var(--green)\"></i>2026년</span><span><i style=\"background:var(--sky-2)\"></i>2025년</span></div></div></div>" +
+    areaChart([{ vals: prev, color: "var(--sky-2)", dash: true, fill: false }, { vals: cur, color: "var(--green)" }], labels, { h: 280, w: 900 }) + "</div>" +
+    '<div class="card"><div class="card-h"><span class="card-ic ic-sky">' + ic("package") + '</span><h3>상품 구성</h3></div><div style="display:grid;place-items:center;margin:8px 0 14px">' + donut(PRODUCTS.map((p, i) => ({ v: p.share, color: PROD_COLORS[i] })), 180, 24, '<b class="num">' + fmt(total) + "</b><span>청약</span>") + '</div><div class="legend" style="justify-content:center">' + PRODUCTS.slice(0, 4).map((p, i) => '<span><i style="background:' + PROD_COLORS[i] + '"></i>' + p.name.replace("보험", "") + "</span>").join("") + "</div></div>" +
+    '<div class="card c4"><div class="tabs" id="dimTabs">' + dims.map((d) => '<button class="' + (d === state.statDim ? "on" : "") + '">' + d + "</button>").join("") + '<span style="margin-left:auto;align-self:center" class="muted small">' + per + " · 청약 건수 기준</span></div>" +
+    '<div style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px">' +
+    "<div>" + breakdown.slice(0, 9).map((b, i) => '<div style="display:grid;grid-template-columns:22px 170px 1fr 80px;gap:12px;align-items:center;padding:8px 0"><span class="rank-no ' + (i < 3 ? "top" : "") + '">' + (i + 1) + '</span><span style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + b[0] + '</span><div class="bar" style="height:10px"><i style="width:' + (b[1] / bmax) * 100 + "%;background:" + (i < 3 ? "linear-gradient(90deg,var(--leaf),var(--green))" : "linear-gradient(90deg,var(--sky-2),var(--sky))") + ";animation-delay:" + i * 0.04 + 's"></i></div><b class="num" style="text-align:right">' + fmt(b[1]) + "건</b></div>").join("") + "</div>" +
+    '<div><table class="tbl"><thead><tr><th>' + state.statDim.replace("별", "") + '</th><th class="r">청약</th><th class="r">비중</th><th class="r">전년比</th></tr></thead><tbody>' +
+    breakdown.slice(0, 7).map((b, i) => { const sum = breakdown.reduce((a, x) => a + x[1], 0); const d = [12.4, 8.1, -2.3, 5.6, 14.2, -4.8, 3.1, 6.6, -1.1][i]; return '<tr><td style="font-weight:600">' + b[0] + '</td><td class="r num">' + fmt(b[1]) + '</td><td class="r num muted">' + ((b[1] / sum) * 100).toFixed(1) + '%</td><td class="r">' + delta(d) + "</td></tr>"; }).join("") +
+    "</tbody></table></div></div></div></div>";
+}
+function bindStats() {
+  $$("#perSeg button").forEach((b) => (b.onclick = () => { state.statPeriod = b.textContent; render(false); }));
+  $$("#dimTabs button").forEach((b) => (b.onclick = () => { state.statDim = b.textContent; render(false); }));
+}
+
+/* ---------- 이력 ---------- */
+const APPS = [
+  ["12.01 10:24", "CA-26-118311", "박정자", "농작물재해보험", "심사 요청", "sky", "최도윤", "영업1팀", "무화과 0.9ha"],
+  ["12.01 09:58", "CA-26-118304", "정기철", "농작물재해보험", "승인", "green", "김민정", "영업1팀", "갱신 · 가입금액 10% 상향"],
+  ["12.01 09:31", "CA-26-118295", "김용택", "가축재해보험", "보완 요청", "amber", "김민정", "영업1팀", "축사 사진 누락"],
+  ["11.30 17:12", "CA-26-118204", "최말순", "농작물재해보험", "서명 대기", "violet", "이서준", "영업1팀", "배 1.4ha"],
+  ["11.30 16:40", "CA-26-118198", "김영수", "농작물재해보험", "납입 완료", "green", "이서준", "영업1팀", "배 2.2ha · 자동이체"],
+  ["11.30 14:05", "CA-26-118150", "홍순덕", "가축재해보험", "반려", "red", "김민정", "영업1팀", "고지의무 불일치"],
+  ["11.30 11:22", "CA-26-118102", "강복례", "농업인안전보험", "접수", "sky", "이서준", "영업1팀", "신규"],
+  ["11.29 15:48", "CA-26-117988", "문창식", "농작물재해보험", "승인", "green", "남궁철", "강원지역본부", "한우 → 품목 오류 정정"],
+  ["11.29 10:10", "CA-26-117940", "양정숙", "농기계종합보험", "납입 완료", "green", "고은비", "제주지역본부", "트랙터 1대"]
+];
+const LOGINS = [
+  ["12.01 08:52", "박지훈", "시스템관리자", "10.20.4.18", "Windows · Chrome", "성공"],
+  ["12.01 08:47", "김민정", "업무관리자", "10.31.2.77", "Windows · Edge", "성공"],
+  ["12.01 08:42", "홍재민", "설계사", "121.140.88.12", "iPad · Safari", "5회 실패"],
+  ["12.01 08:30", "이서준", "설계사", "211.36.142.9", "Galaxy Tab · Chrome", "성공"],
+  ["11.30 19:05", "이서준", "설계사", "211.36.142.9", "Galaxy Tab · Chrome", "로그아웃"],
+  ["11.30 08:41", "최도윤", "설계사", "39.7.24.150", "Galaxy Tab · Chrome", "성공"],
+  ["11.30 08:33", "김민정", "업무관리자", "10.31.2.77", "Windows · Edge", "성공"],
+  ["11.29 23:14", "알 수 없음", "-", "185.220.101.4", "Linux · curl", "차단"]
+];
+function renderHistory() {
+  const role = state.role;
+  const tabs = role === "admin" ? [["청약", "청약 처리 이력"], ["감사", "설정 변경 감사"], ["로그인", "로그인 이력"]] : [["청약", role === "agent" ? "내 청약 처리" : "팀 청약 처리"], ["로그인", role === "agent" ? "내 로그인" : "팀 로그인"]];
+  if (!tabs.find((t) => t[0] === state.histTab)) state.histTab = "청약";
+  let apps = APPS, logins = LOGINS;
+  if (role === "manager") { apps = APPS.filter((a) => a[7] === "영업1팀"); logins = LOGINS.filter((l) => ["김민정", "이서준", "최도윤"].includes(l[1])); }
+  if (role === "agent") { apps = APPS.filter((a) => ["최말순", "김영수", "강복례", "정기철"].includes(a[2])); logins = LOGINS.filter((l) => l[1] === "이서준"); }
+  const cnt = { 청약: apps.length, 감사: AUDIT.length, 로그인: logins.length };
+  let body = "";
+  if (state.histTab === "청약") {
+    body = '<table class="tbl"><thead><tr><th>일시</th><th>청약번호</th><th>고객</th><th>상품</th><th>처리</th><th>처리자</th><th>내용</th></tr></thead><tbody>' +
+      apps.map((a) => '<tr><td class="num muted">' + a[0] + '</td><td class="num" style="font-weight:600">' + a[1] + '</td><td><div class="who-cell">' + av(a[2], "sm") + "<b>" + a[2] + "</b></div></td><td>" + a[3] + "</td><td>" + chip(a[4], a[5]) + '</td><td><div class="who-cell">' + av(a[6], "sm") + "<div><b style=\"font-size:13px\">" + a[6] + "</b><span>" + a[7] + '</span></div></div></td><td class="muted">' + a[8] + "</td></tr>").join("") + "</tbody></table>";
+  } else if (state.histTab === "감사") {
+    body = '<table class="tbl"><thead><tr><th>일시</th><th>변경자</th><th>구분</th><th>대상 · 항목</th><th>변경 전 → 후</th><th>IP</th></tr></thead><tbody>' +
+      AUDIT.map((a, i) => '<tr><td class="num muted">' + a.at + '</td><td><div class="who-cell">' + av(a.who, "sm") + "<div><b style=\"font-size:13px\">" + a.who + "</b><span>" + a.org + "</span></div></div></td><td>" + chip(a.type, { 상품룰: "green", "가입 단계": "sky", 권한: "violet", 설정: "soil" }[a.type], true) + '</td><td><b style="font-weight:600">' + a.target + '</b><div class="muted small">' + a.field + '</div></td><td><span class="diff"><span class="b">' + a.before + "</span>" + ic("arrowR") + '<span class="a">' + a.after + '</span></span></td><td class="num muted small">10.20.4.' + (18 + i * 7) + "</td></tr>").join("") + "</tbody></table>";
+  } else {
+    body = '<table class="tbl"><thead><tr><th>일시</th><th>사용자</th><th>역할</th><th>접속 IP</th><th>기기</th><th>결과</th></tr></thead><tbody>' +
+      logins.map((l) => '<tr><td class="num muted">' + l[0] + '</td><td><div class="who-cell">' + (l[1] === "알 수 없음" ? '<span class="av sm" style="background:var(--bg-2);color:var(--ink-3)">?</span>' : av(l[1], "sm")) + "<b>" + l[1] + "</b></div></td><td>" + l[2] + '</td><td class="num">' + l[3] + '</td><td class="muted">' + l[4] + "</td><td>" + chip(l[5], { 성공: "green", 로그아웃: "gray", "5회 실패": "amber", 차단: "red" }[l[5]]) + "</td></tr>").join("") + "</tbody></table>";
+  }
+  const title = { admin: "이력·감사", manager: "처리 이력", agent: "내 이력" }[role];
+  const desc = { admin: "누가, 언제, 무엇을 바꿨는지 모든 기록을 확인합니다. 기록은 5년간 보관됩니다.", manager: "영업1팀에서 처리한 청약과 접속 기록입니다.", agent: "내가 진행한 청약과 내 접속 기록입니다." }[role];
+  return pageHead(title, desc, '<button class="btn btn-ghost">' + ic("filter") + '상세 필터</button><button class="btn btn-ghost">' + ic("download") + "내려받기</button>") +
+    '<div class="card rise" style="padding:6px 24px 20px"><div class="tabs" id="histTabs">' + tabs.map((t) => '<button data-ht="' + t[0] + '" class="' + (t[0] === state.histTab ? "on" : "") + '">' + t[1] + '<span class="cnt">' + cnt[t[0]] + "</span></button>").join("") +
+    '<span style="margin-left:auto;align-self:center;display:flex;gap:8px"><div class="seg"><button class="on">7일</button><button>30일</button><button>90일</button></div></span></div>' + body + "</div>";
+}
+function bindHistory() {
+  $$("#histTabs [data-ht]").forEach((b) => (b.onclick = () => { state.histTab = b.dataset.ht; render(false); }));
+}
+
+/* ---------- 권한 관리 ---------- */
+const PERM_MENUS = ["대시보드", "상품·보험룰", "가입 단계 관리", "고객 관리", "청약 심사", "실적·통계", "통계 다운로드", "이력·감사", "권한 관리", "사이트 설정", "공지사항"];
+const PERM = [
+  ["w", "w", "w", "w", "r", "w", "w", "w", "w", "w", "w"],
+  ["w", "r", "n", "w", "w", "w", "w", "r", "n", "n", "r"],
+  ["w", "n", "n", "w", "n", "r", "n", "r", "n", "n", "r"]
+];
+const USERS = [
+  ["박지훈", "본원 정보화팀", "시스템관리자", "정상", "12.01 08:52"],
+  ["최가영", "본원 정보화팀", "시스템관리자", "정상", "12.01 08:40"],
+  ["이수진", "본원 상품기획부", "시스템관리자", "정상", "12.01 09:02"],
+  ["김민정", "전남지역본부 영업1팀", "업무관리자", "정상", "12.01 08:47"],
+  ["오태식", "경북지역본부 영업2팀", "업무관리자", "정상", "11.30 18:20"],
+  ["이서준", "전남지역본부 나주지점", "설계사", "정상", "12.01 08:30"],
+  ["홍재민", "경북지역본부 상주지점", "설계사", "잠금", "12.01 08:42"],
+  ["문소희", "충남지역본부 논산지점", "설계사", "정상", "11.30 17:58"],
+  ["고은비", "제주지역본부 서귀포지점", "설계사", "휴면", "10.14 10:11"]
+];
+function renderPerms() {
+  const cell = (v, r, m) => '<button class="perm ' + v + '" data-pr="' + r + "," + m + '">' + (v === "w" ? ic("pen") + "쓰기" : v === "r" ? ic("eye") + "읽기" : "없음") + "</button>";
+  const roleHead = [["시스템관리자", "admin", "8명"], ["업무관리자", "manager", "38명"], ["설계사", "agent", "342명"]];
+  return pageHead("권한 관리", "역할별 메뉴 권한과 사용자, 조직을 관리합니다. 칸을 누르면 쓰기 → 읽기 → 없음 순서로 바뀝니다.", '<button class="btn btn-ghost">' + ic("plus") + '역할 추가</button><button class="btn btn-primary" id="permSave">' + ic("check") + "변경 저장</button>") +
+    '<div class="split" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)">' +
+    '<div class="card"><div class="card-h"><span class="card-ic ic-green">' + ic("shield") + '</span><div><h3>역할 × 메뉴 권한</h3><div class="sub">역할에 없는 메뉴는 사이드바에 보이지 않습니다</div></div></div>' +
+    '<table class="tbl"><thead><tr><th>메뉴</th>' + roleHead.map((r) => '<th style="text-align:center"><span class="role-badge rb-' + r[1] + '" style="height:24px;font-size:11.5px">' + r[0] + '</span><div class="muted small" style="font-weight:500;margin-top:4px">' + r[2] + "</div></th>").join("") + "</tr></thead><tbody>" +
+    '<tr style="background:var(--surface-2)"><td style="font-weight:700">데이터 범위</td>' + ["전체", "소속 팀", "본인 담당"].map((s) => '<td style="text-align:center">' + chip(s, "sky", true) + "</td>").join("") + "</tr>" +
+    PERM_MENUS.map((m, mi) => '<tr><td style="font-weight:600">' + m + "</td>" + [0, 1, 2].map((r) => '<td style="text-align:center">' + cell(PERM[r][mi], r, mi) + "</td>").join("") + "</tr>").join("") +
+    "</tbody></table></div>" +
+    '<div style="display:flex;flex-direction:column;gap:18px">' +
+    '<div class="card"><div class="card-h"><span class="card-ic ic-soil">' + ic("building") + '</span><div><h3>조직 · 소속</h3><div class="sub">9개 지역본부 · 64개 지점</div></div></div>' +
+    '<div class="org-node">' + ic("building") + '농업정책보험금융원<span class="n">388명</span></div><div class="org-children">' +
+    '<div class="org-node">본원 정보화팀<span class="n">8</span></div><div class="org-node">본원 상품기획부<span class="n">6</span></div>' +
+    '<div class="org-node on">' + ic("chevD") + '전남지역본부<span class="n">64</span></div><div class="org-children"><div class="org-node on">영업1팀 · 김민정<span class="n">13</span></div><div class="org-node">영업2팀 · 윤정아<span class="n">11</span></div><div class="org-node">영업3팀 · 장수빈<span class="n">10</span></div></div>' +
+    '<div class="org-node">' + ic("chevR") + '경북지역본부<span class="n">58</span></div><div class="org-node">' + ic("chevR") + '충남지역본부<span class="n">47</span></div><div class="org-node">' + ic("chevR") + '그 외 6개 본부<span class="n">186</span></div></div></div>' +
+    '<div class="card"><div class="card-h"><span class="card-ic ic-sky">' + ic("users") + '</span><div><h3>사용자</h3><div class="sub">388명 중 일부</div></div><div class="r"><button class="btn btn-soft sm">' + ic("plus") + "초대</button></div></div>" +
+    '<div class="list">' + USERS.map((u) => '<div class="row">' + av(u[0]) + '<div class="grow"><div class="ttl">' + u[0] + ' <span class="role-badge rb-' + (u[2] === "시스템관리자" ? "admin" : u[2] === "업무관리자" ? "manager" : "agent") + '" style="height:20px;font-size:10.5px;padding:0 8px;margin-left:4px">' + u[2] + '</span></div><div class="meta">' + u[1] + " · 최근 접속 " + u[4] + "</div></div>" + chip(u[3], u[3] === "정상" ? "green" : u[3] === "잠금" ? "red" : "gray") + (u[3] === "잠금" ? '<button class="btn btn-soft sm" data-unlock="' + u[0] + '">잠금 해제</button>' : "") + "</div>").join("") + "</div></div>" +
+    "</div></div>";
+}
+function bindPerms() {
+  $$("[data-pr]").forEach((b) => (b.onclick = () => {
+    const [r, m] = b.dataset.pr.split(",").map(Number);
+    const nx = { w: "r", r: "n", n: "w" }[PERM[r][m]];
+    PERM[r][m] = nx;
+    b.className = "perm " + nx;
+    b.innerHTML = nx === "w" ? ic("pen") + "쓰기" : nx === "r" ? ic("eye") + "읽기" : "없음";
+  }));
+  $("#permSave").onclick = () => toast("권한 변경을 저장했습니다 · 감사 로그에 기록됨");
+  $$("[data-unlock]").forEach((b) => (b.onclick = () => {
+    const u = USERS.find((x) => x[0] === b.dataset.unlock); u[3] = "정상"; render(false); toast(b.dataset.unlock + " 계정 잠금을 해제했습니다");
+  }));
+}
+
+/* ---------- 청약 심사 (업무관리자) ---------- */
+function renderReview() {
+  const left = REVIEWS.filter((r) => !state.reviewDone[r.id]).length;
+  return pageHead("청약 심사", "영업1팀 설계사가 올린 청약을 확인하고 승인합니다.", '<div class="seg"><button class="on">대기 ' + left + '</button><button>처리 완료</button></div>') +
+    scopeBanner(ROLES.manager, "심사 대기 " + left + "건", "전남지역본부 영업1팀 · 팀장 승인 필요 건", [["오늘 마감", String(REVIEWS.filter((r) => r.due === "오늘" && !state.reviewDone[r.id]).length)], ["평균 대기", "1.4일"], ["이번 달 승인", "286"]]) +
+    '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:16px">' +
+    REVIEWS.map((r) => {
+      const d = state.reviewDone[r.id];
+      return '<div class="card hov" style="' + (d ? "opacity:.6" : "") + '"><div style="display:flex;align-items:center;gap:12px">' + av(r.cust, "lg") + '<div style="flex:1"><div style="display:flex;gap:8px;align-items:center"><b style="font-size:16px">' + r.cust + "</b>" + (d ? chip(d, d === "승인" ? "green" : "red") : r.due === "오늘" ? chip("오늘 마감", "red") : chip(r.due, "gray", true)) + '</div><div class="muted small num">' + r.id + " · " + r.prod + "</div></div></div>" +
+        '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0" class="mini-stats"><div><span>보험 목적물</span><b style="font-size:14px">' + r.item + '</b></div><div><span>보험료</span><b style="font-size:14px">' + r.amt.replace("보험료 ", "") + '</b></div><div><span>설계사</span><b style="font-size:14px">' + r.agent + "</b></div></div>" +
+        '<div style="display:flex;align-items:center;gap:8px"><span class="small muted">자동 점검</span>' + (r.risk === "정상" ? chip("이상 없음", "green") : chip(r.risk, "amber")) + '<span style="margin-left:auto;display:flex;gap:6px">' + (d ? "" : '<button class="btn btn-ghost sm" data-rv="' + r.id + '" data-act="반려">반려</button><button class="btn btn-primary sm" data-rv="' + r.id + '" data-act="승인">' + ic("check") + "승인</button>") + "</span></div></div>";
+    }).join("") + "</div>";
+}
+function bindReview() {
+  $$("[data-rv]").forEach((b) => (b.onclick = () => { state.reviewDone[b.dataset.rv] = b.dataset.act; renderSidebar(); render(false); toast("청약 " + b.dataset.rv + "을(를) " + b.dataset.act + "했습니다"); }));
+}
+
+/* ---------- 사이트 설정 · 공지 ---------- */
+function renderSettings() {
+  const sw = (t, d, on) => '<div class="row" style="padding:14px 0"><div class="grow"><div class="ttl">' + t + '</div><div class="meta">' + d + '</div></div><span class="sw ' + (on ? "on" : "") + '" data-tg></span></div>';
+  return pageHead("사이트 설정", "관리자 사이트와 설계사 사이트의 공통 운영 설정입니다.", '<button class="btn btn-primary" id="setSave">' + ic("check") + "저장</button>") +
+    '<div class="bento" style="grid-auto-rows:auto">' +
+    '<div class="card c2"><div class="card-h"><span class="card-ic ic-green">' + ic("sliders") + "</span><h3>기본 정보</h3></div>" +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><div class="field"><label>서비스 이름</label><input class="inp" value="APFS 보험설계"/></div><div class="field"><label>고객센터 번호</label><input class="inp" value="1588-0000"/></div><div class="field" style="grid-column:span 2"><label>설계사 사이트 첫 화면 문구</label><input class="inp" value="농업인의 든든한 내일, 현장에서 함께 설계합니다"/></div></div></div>' +
+    '<div class="card c2"><div class="card-h"><span class="card-ic ic-violet">' + ic("lock") + "</span><h3>보안</h3></div>" + sw("2단계 인증 필수", "관리자·업무관리자 로그인 시 OTP 확인", 1) + sw("세션 자동 만료 30분", "입력이 없으면 자동 로그아웃", 1) + sw("해외 IP 접속 차단", "국내 IP만 허용", 1) + "</div>" +
+    '<div class="card c2"><div class="card-h"><span class="card-ic ic-sky">' + ic("tablet") + "</span><h3>설계사 사이트</h3></div>" + sw("오프라인 임시 저장", "통신이 끊긴 농가에서도 설계 내용 보관", 1) + sw("고객 서명 영상 녹화", "전자서명 단계 화면 녹화 보관", 0) + sw("보험료 계산 근거 표시", "할인·할증 내역을 고객 화면에 보여줌", 1) + "</div>" +
+    '<div class="card c2"><div class="card-h"><span class="card-ic ic-amber">' + ic("server") + '</span><h3>정기 점검</h3></div><div style="padding:14px 16px;border-radius:16px;background:var(--amber-soft);display:flex;gap:12px;align-items:center"><b style="font-size:22px;color:#b8761a" class="num">D-2</b><div><b>12월 3일(목) 02:00 – 04:00</b><div class="muted small">점검 중 설계사 사이트 접속 불가 · 안내 배너 자동 노출</div></div></div></div>' +
+    "</div>";
+}
+function bindSettings() {
+  $$("[data-tg]").forEach((s) => (s.onclick = () => s.classList.toggle("on")));
+  $("#setSave").onclick = () => toast("설정을 저장했습니다");
+}
+function renderNotice() {
+  const list = [["중요", "2027년 농작물재해보험 판매 개시 및 변경 사항 안내", "상품기획부", "12.01", 1], ["점검", "12월 3일(목) 정기 시스템 점검 안내", "정보화팀", "11.30", 1], ["교육", "신규 설계사 태블릿 청약 교육 (전남·광주)", "전남지역본부", "11.27", 0], ["안내", "가축재해보험 방재시설 할인율 상향 (5% → 7%)", "상품기획부", "11.26", 0], ["안내", "농업인안전보험 2027년 지자체 지원율 공고", "상품기획부", "11.20", 0]];
+  return pageHead("공지사항", "본원과 지역본부에서 올린 공지입니다.", state.role === "admin" ? '<button class="btn btn-primary">' + ic("pen") + "공지 작성</button>" : "") +
+    '<div class="card rise" style="padding:8px 24px">' + list.map((n) => '<div class="row" style="padding:18px 0">' + chip(n[0], n[0] === "중요" ? "red" : n[0] === "점검" ? "amber" : n[0] === "교육" ? "sky" : "gray", true) + '<div class="grow"><div class="ttl" style="font-size:15px">' + n[1] + (n[4] ? ' <span class="chip ch-green plain" style="height:18px;font-size:10.5px;padding:0 6px;margin-left:4px">N</span>' : "") + '</div><div class="meta">' + n[2] + '</div></div><span class="muted small num">2026.' + n[3] + "</span>" + ic("chevR") + "</div>").join("") + "</div>";
+}
+
+/* ---------- 라우터 ---------- */
+const VIEWS = {
+  dashboard: [() => ({ admin: dashAdmin, manager: dashManager, agent: dashAgent })[state.role](), null],
+  products: [renderProducts, bindProducts],
+  steps: [renderSteps, bindSteps],
+  customers: [renderCustomers, bindCustomers],
+  stats: [renderStats, bindStats],
+  history: [renderHistory, bindHistory],
+  perms: [renderPerms, bindPerms],
+  review: [renderReview, bindReview],
+  settings: [renderSettings, bindSettings],
+  notice: [renderNotice, null]
+};
+function render(anim) {
+  const page = $("#page");
+  const v = VIEWS[state.route];
+  page.innerHTML = v[0]();
+  if (v[1]) v[1]();
+  if (anim) {
+    page.classList.remove("enter");
+    void page.offsetWidth;
+    page.classList.add("enter");
+  }
+}
+function updateTopbar() {
+  const R = ROLES[state.role];
+  $$("#roleSeg button").forEach((b) => b.classList.toggle("on", b.dataset.role === state.role));
+  placeThumb(true);
+  $("#notiBtn .dot").textContent = R.notis;
+  $(".me-chip").innerHTML = av(R.name) + "<div><b>" + R.name + "</b><span>" + R.label + "</span></div>";
+  renderNoti();
+}
+function route() {
+  const m = location.hash.match(/^#\/(admin|manager|agent)\/(\w+)/);
+  let role = m ? m[1] : "admin", r = m ? m[2] : "dashboard";
+  if (!menuItem(role, r)) r = "dashboard";
+  const roleChanged = role !== state.role;
+  state.role = role;
+  state.route = r;
+  if (roleChanged) { state.custId = null; state.custFilter = "전체"; }
+  const want = "#/" + role + "/" + r;
+  if (location.hash !== want) history.replaceState(null, "", want);
+  renderSidebar();
+  if (roleChanged) updateTopbar();
+  const it = menuItem(role, r);
+  document.title = it[1] + " · APFS 보험설계 관리자";
+  render(true);
+  window.scrollTo(0, 0);
+}
+function init() {
+  try { if (localStorage.getItem("g1-collapsed")) document.body.classList.add("nav-collapsed"); } catch (e) {}
+  const m = location.hash.match(/^#\/(admin|manager|agent)\//);
+  state.role = m ? m[1] : "admin";
+  renderTopbar();
+  route();
+  window.addEventListener("hashchange", route);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => placeThumb(false));
+}
+init();
+</script>
+</body>
+</html>

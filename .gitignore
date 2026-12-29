@@ -1,0 +1,11 @@
+# Git에 올리지 않을 파일 목록
+# 이 저장소(aws)에만 적용된다. front/, back/은 별도 저장소라서 각자 .gitignore를 둔다.
+
+# Claude Code 개인 설정 (PC별, 공유하지 않음)
+.claude/settings.local.json
+
+# Windows 탐색기가 만드는 미리보기 캐시
+Thumbs.db
+
+# macOS Finder가 만드는 폴더 설정 파일
+.DS_Store

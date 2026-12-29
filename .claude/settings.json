@@ -1,0 +1,33 @@
+{
+  "language": "korean",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/format-front.mjs\" 2>/dev/null || true",
+            "timeout": 30,
+            "statusMessage": "front 포맷(Prettier) 적용 중"
+          },
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-front-rule.mjs\"",
+            "timeout": 10,
+            "statusMessage": "front 규칙(시안 언급, 불리언 props 이름, 이벤트 이름, 타입명) 검사 중"
+          },
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/remind-front-guide.mjs\" 2>/dev/null || true",
+            "timeout": 10,
+            "statusMessage": "front 지침을 고쳤는지 확인 중"
+          }
+        ]
+      }
+    ]
+  }
+}

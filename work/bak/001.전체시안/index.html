@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AWS 관리자 · 전체 시안</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+    <style>
+      :root {
+        --bg: #eef0f5;
+        --surface: #ffffff;
+        --text: #161a2e;
+        --text-2: #555c75;
+        --text-3: #8a91a8;
+        --line: rgba(22, 26, 46, 0.08);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
+        letter-spacing: -0.01em;
+      }
+      header {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 40px 24px 8px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 750;
+      }
+      header p {
+        margin: 6px 0 0;
+        color: var(--text-2);
+        font-size: 14.5px;
+      }
+      main {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 24px 24px 60px;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+        gap: 24px;
+      }
+      .card {
+        display: flex;
+        flex-direction: column;
+        background: var(--surface);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow:
+          0 20px 40px -24px rgba(40, 48, 110, 0.3),
+          0 0 0 1px var(--line);
+        transition:
+          transform 0.15s,
+          box-shadow 0.15s;
+      }
+      .card:hover {
+        transform: translateY(-2px);
+        box-shadow:
+          0 28px 50px -24px rgba(40, 48, 110, 0.4),
+          0 0 0 1px var(--line);
+      }
+      /* 썸네일: 실제 시안을 1440×900으로 띄워 카드 폭에 맞게 축소 */
+      .thumb {
+        position: relative;
+        display: block;
+        aspect-ratio: 16 / 10;
+        overflow: hidden;
+        background: var(--tone-bg);
+        border-bottom: 1px solid var(--line);
+      }
+      .thumb iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 1440px;
+        height: 900px;
+        border: 0;
+        transform-origin: 0 0;
+        pointer-events: none;
+      }
+      .thumb::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+      }
+      .body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 18px 20px 20px;
+      }
+      .title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .no {
+        display: inline-grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: var(--tone-primary);
+        color: #fff;
+        font-size: 14px;
+        font-weight: 700;
+      }
+      h2 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+      }
+      .desc {
+        margin: 0;
+        color: var(--text-2);
+        font-size: 14px;
+        line-height: 1.55;
+      }
+      .swatches {
+        display: flex;
+        gap: 6px;
+      }
+      .swatches span {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+      }
+      .links {
+        margin-top: auto;
+        padding-top: 6px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .links a {
+        display: inline-flex;
+        align-items: center;
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 10px;
+        font-size: 13.5px;
+        font-weight: 600;
+        text-decoration: none;
+        color: var(--text-2);
+        background: #f2f3f7;
+      }
+      .links a:hover {
+        color: var(--text);
+        background: #e8eaf1;
+      }
+      .links a.main {
+        background: var(--tone-primary);
+        color: #fff;
+      }
+      .links a.main:hover {
+        filter: brightness(1.08);
+      }
+      @media (max-width: 600px) {
+        header {
+          padding: 28px 16px 4px;
+        }
+        main {
+          padding: 16px 16px 40px;
+          gap: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>AWS 관리자 · 전체 시안</h1>
+      <p>화면 구성과 기능은 같고, 색·밀도·모양이 다른 시안들이에요. 카드를 누르면 기기별 미리보기가 열려요.</p>
+    </header>
+    <main id="list"></main>
+
+    <script>
+      // 시안을 추가하면 이 목록에 한 줄 넣는다. 폴더 이름은 "<번호>번시안"
+      const DRAFTS = [
+        {
+          no: 1,
+          name: "밝은 톤",
+          desc: "밝고 부드러운 인디고 계열. 기준이 되는 시안이에요.",
+          colors: ["#f4f5fa", "#ffffff", "#5160f0", "#161a2e"],
+          readme: true,
+        },
+        {
+          no: 2,
+          name: "다크 · 정밀형",
+          desc: "어두운 배경에 시안(청록) 포인트. 밀도를 높이고 모양을 단정하게 바꿨어요.",
+          colors: ["#0b0e14", "#121620", "#22b8cf", "#e6e9f0"],
+          readme: true,
+        },
+        {
+          no: 3,
+          name: "따뜻한 뉴트럴",
+          desc: "베이지 톤에 테라코타 포인트. 사이드바와 지표 영역 모양을 조금 바꿨어요.",
+          colors: ["#f6f2ea", "#efe8dc", "#b9573a", "#2b2621"],
+          readme: true,
+        },
+        {
+          no: 4,
+          name: "쿨 그레이 · 블루",
+          desc: "차분한 회색 바탕에 선명한 블루 포인트.",
+          colors: ["#eceff3", "#ffffff", "#1f63d6", "#1b2330"],
+          readme: false,
+        },
+        {
+          no: 5,
+          name: "모노크롬 미니멀",
+          desc: "흰 바탕에 검정 하나. 그림자 없이 선으로만 구분하고, 색은 증감·상태 표시에만 써요.",
+          colors: ["#f7f7f6", "#ffffff", "#18181b", "#111111"],
+          readme: true,
+        },
+        {
+          no: 6,
+          name: "그래파이트 · 오렌지",
+          desc: "어두운 그래파이트 사이드바에 비비드 오렌지 포인트. 첫 지표 카드를 칠해 강조해요.",
+          colors: ["#f4f4f3", "#1e2023", "#f0600f", "#18191b"],
+          readme: true,
+        },
+        {
+          no: 7,
+          name: "세이지 그린 소프트",
+          desc: "연한 세이지 바탕에 에메랄드 포인트. 캡슐 모양과 넓은 그림자로 부드럽게 만들었어요.",
+          colors: ["#f1f5f2", "#ffffff", "#0e8a5f", "#13221b"],
+          readme: true,
+        },
+      ];
+
+      const list = document.getElementById("list");
+      for (const d of DRAFTS) {
+        const dir = `${d.no}번시안/`;
+        const card = document.createElement("article");
+        card.className = "card";
+        card.style.setProperty("--tone-bg", d.colors[0]);
+        card.style.setProperty("--tone-primary", d.colors[2]);
+        card.innerHTML = `
+          <a class="thumb" href="${dir}preview.html" aria-label="${d.no}번 시안 미리보기 열기">
+            <iframe src="${dir}index.html" loading="lazy" tabindex="-1" title="${d.no}번 시안 썸네일"></iframe>
+          </a>
+          <div class="body">
+            <div class="title"><span class="no">${d.no}</span><h2>${d.name}</h2></div>
+            <p class="desc">${d.desc}</p>
+            <div class="swatches">${d.colors.map((c) => `<span style="background:${c}" title="${c}"></span>`).join("")}</div>
+            <div class="links">
+              <a class="main" href="${dir}preview.html">기기별 미리보기</a>
+              <a href="${dir}index.html">실제 화면</a>
+              ${d.readme ? `<a href="${dir}README.md">README</a>` : ""}
+            </div>
+          </div>`;
+        list.append(card);
+      }
+
+      // 썸네일 iframe을 카드 폭에 맞게 축소
+      const fit = () => {
+        for (const t of document.querySelectorAll(".thumb")) {
+          t.querySelector("iframe").style.transform = `scale(${t.clientWidth / 1440})`;
+        }
+      };
+      new ResizeObserver(fit).observe(list);
+    </script>
+  </body>
+</html>

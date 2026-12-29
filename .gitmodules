@@ -1,0 +1,13 @@
+# 서브모듈 설정. 이 저장소(hair-log) 안에 다른 저장소를 폴더로 연결한다.
+# hair-log 저장소에는 소스가 아니라 "어느 커밋을 가리키는지"만 기록된다.
+
+# 프론트 소스
+[submodule "front"]
+	# 연결할 폴더
+	path = front
+
+	# 연결할 저장소 주소
+	url = https://github.com/amdg-kang/hair-log-front.git
+
+	# git submodule update --remote 로 최신을 받을 때 따라갈 브랜치
+	branch = main

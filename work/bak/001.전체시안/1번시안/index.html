@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>AWS 관리자 · 1번 시안</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- 아이콘 (lucide 스타일) -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="i-home" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5" /><rect x="14" y="3" width="7" height="5" rx="1.5" /><rect x="14" y="12" width="7" height="9" rx="1.5" /><rect x="3" y="16" width="7" height="5" rx="1.5" /></symbol>
+        <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></symbol>
+        <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /></symbol>
+        <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5" /><path d="m21 2-9.6 9.6" /><path d="m15.5 7.5 3 3L22 7l-3-3" /></symbol>
+        <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol>
+        <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M16 13H8" /><path d="M16 17H8" /><path d="M10 9H8" /></symbol>
+        <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z" /><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" /></symbol>
+        <symbol id="i-tree" viewBox="0 0 24 24"><path d="M21 12h-8" /><path d="M21 6H8" /><path d="M21 18h-8" /><path d="M3 6v4c0 1.1.9 2 2 2h3" /><path d="M3 10v6c0 1.1.9 2 2 2h3" /></symbol>
+        <symbol id="i-hash" viewBox="0 0 24 24"><path d="M4 9h16" /><path d="M4 15h16" /><path d="M10 3 8 21" /><path d="M16 3l-2 18" /></symbol>
+        <symbol id="i-settings" viewBox="0 0 24 24"><path d="M20 7h-9" /><path d="M14 17H5" /><circle cx="17" cy="17" r="3" /><circle cx="7" cy="7" r="3" /></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></symbol>
+        <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="M12 5v14" /></symbol>
+        <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+        <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
+        <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+        <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+        <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" /></symbol>
+        <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="5" r="1" /><circle cx="9" cy="12" r="1" /><circle cx="9" cy="19" r="1" /><circle cx="15" cy="5" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="15" cy="19" r="1" /></symbol>
+        <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" /><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" /><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" /><path d="m2 2 20 20" /></symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></symbol>
+        <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></symbol>
+        <symbol id="i-login" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /><path d="m10 17 5-5-5-5" /><path d="M15 12H3" /></symbol>
+        <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /></symbol>
+        <symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M19 8v6" /><path d="M22 11h-6" /></symbol>
+        <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /></symbol>
+        <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+        <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 3a14.5 14.5 0 0 0 0 18 14.5 14.5 0 0 0 0-18" /><path d="M3 12h18" /></symbol>
+        <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 7v6h6" /><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" /></symbol>
+        <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></symbol>
+        <symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></symbol>
+        <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8" /><path d="M12 17v4" /></symbol>
+        <symbol id="i-phone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" /><path d="M12 18h.01" /></symbol>
+        <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18" /></symbol>
+        <symbol id="i-grid" viewBox="0 0 24 24"><circle cx="5" cy="5" r="1.5" /><circle cx="12" cy="5" r="1.5" /><circle cx="19" cy="5" r="1.5" /><circle cx="5" cy="12" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="19" cy="12" r="1.5" /><circle cx="5" cy="19" r="1.5" /><circle cx="12" cy="19" r="1.5" /><circle cx="19" cy="19" r="1.5" /></symbol>
+        <symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></symbol>
+        <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></symbol>
+        <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-10 6L2 7" /></symbol>
+        <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="m5.7 5.7 12.6 12.6" /></symbol>
+        <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /><path d="M12 15V3" /></symbol>
+        <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z" /><path d="m2 17 10 5 10-5" /><path d="m2 12 10 5 10-5" /></symbol>
+        <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h18" /><path d="M7 12h10" /><path d="M10 18h4" /></symbol>
+        <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 9.9-1" /></symbol>
+      </defs>
+    </svg>
+
+    <div class="app" id="app">
+      <!-- ───────── 사이드바 ───────── -->
+      <aside class="sidebar" id="sidebar">
+        <div class="brand">
+          <span class="brand-mark">A</span>
+          <span class="brand-name">AWS <em>admin</em></span>
+          <button class="icon-btn drawer-close" data-action="close-drawer" aria-label="메뉴 닫기"><svg><use href="#i-x" /></svg></button>
+        </div>
+        <button class="quick" data-action="palette" aria-label="빠른 이동">
+          <svg><use href="#i-search" /></svg><span>빠른 이동</span><kbd>Ctrl K</kbd>
+        </button>
+        <div class="nav-scroll">
+          <nav class="tree" id="tree" aria-label="주 메뉴"></nav>
+          <nav class="rail-icons" id="rail" aria-label="주 메뉴"></nav>
+          <nav class="drill" id="drill" aria-label="주 메뉴"></nav>
+        </div>
+        <div class="me">
+          <span class="avatar avatar-sm online" style="--h: 232">강</span>
+          <div class="me-text"><strong>강성문</strong><span>최고 관리자</span></div>
+          <button class="icon-btn sm" aria-label="로그아웃"><svg><use href="#i-logout" /></svg></button>
+        </div>
+      </aside>
+      <div class="flyout" id="flyout"></div>
+      <div class="scrim" data-action="close-overlays"></div>
+
+      <!-- ───────── 본문 ───────── -->
+      <div class="main">
+        <header class="topbar">
+          <button class="icon-btn only-tablet" data-action="toggle-rail" aria-label="사이드바 펼치기"><svg><use href="#i-panel" /></svg></button>
+          <div class="mobile-brand only-mobile"><span class="brand-mark">A</span><b id="mobileTitle"></b></div>
+          <nav class="crumbs" id="crumbs" aria-label="현재 위치"></nav>
+          <div class="topbar-actions">
+            <a class="icon-btn" href="../index.html" target="_top" aria-label="전체 시안" title="전체 시안 목록"><svg><use href="#i-layers" /></svg></a>
+            <span class="env-badge">LOCAL</span>
+            <button class="icon-btn only-mobile" data-action="palette" aria-label="검색"><svg><use href="#i-search" /></svg></button>
+            <button class="icon-btn has-dot" aria-label="알림"><svg><use href="#i-bell" /></svg></button>
+          </div>
+        </header>
+        <div class="mdi" id="mdi"><div class="mdi-inner" id="mdiInner"></div></div>
+        <main id="view"></main>
+      </div>
+
+      <!-- ───────── 하단 탭바 (모바일) ───────── -->
+      <nav class="tabbar" aria-label="하단 메뉴">
+        <a href="#dashboard" data-tab="dashboard"><svg><use href="#i-home" /></svg><span>홈</span></a>
+        <a href="#users" data-tab="users"><svg><use href="#i-users" /></svg><span>회원</span></a>
+        <button class="tab-fab" data-action="palette" aria-label="빠른 이동"><svg><use href="#i-search" /></svg></button>
+        <a href="#roles" data-tab="roles"><svg><use href="#i-key" /></svg><span>권한</span></a>
+        <button data-action="open-drawer"><svg><use href="#i-grid" /></svg><span>전체 메뉴</span></button>
+      </nav>
+
+      <!-- 회원 상세 시트 -->
+      <aside class="sheet" id="sheet" aria-label="회원 상세">
+        <div class="sheet-grip"></div>
+        <div class="sheet-body" id="sheetBody"></div>
+      </aside>
+
+      <!-- 빠른 이동 -->
+      <div class="palette-scrim" id="paletteScrim">
+        <div class="palette" role="dialog" aria-label="빠른 이동">
+          <label class="palette-input">
+            <svg><use href="#i-search" /></svg>
+            <input id="paletteInput" placeholder="메뉴, 회원, 공통코드 검색" autocomplete="off" />
+            <kbd>ESC</kbd>
+          </label>
+          <div class="palette-list" id="paletteList"></div>
+          <div class="palette-foot"><span>↑↓ 이동</span><span>Enter 열기</span><span>ESC 닫기</span></div>
+        </div>
+      </div>
+
+      <!-- 확인 창 -->
+      <div class="dialog-scrim" id="dialogScrim">
+        <div class="dialog" role="alertdialog" id="dialog"></div>
+      </div>
+
+      <div class="toast" id="toast"><svg><use href="#i-check" /></svg><span></span></div>
+
+      <!-- 시안 비교용 옵션 -->
+      <label class="demo-opt">
+        <span>탭 바 <small>(시안 비교용)</small></span>
+        <span class="switch"><input type="checkbox" id="tabsToggle" /><i></i></span>
+      </label>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

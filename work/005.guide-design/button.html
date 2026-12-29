@@ -1,0 +1,1912 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>시안 005 — 가이드 · Button</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"
+    />
+    <link rel="stylesheet" href="guide.css" />
+    <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+    <script src="guide.js"></script>
+    <script src="live.js"></script>
+    <style>
+      /* ───────── 컴포넌트 요약 ───────── */
+      /* 윗줄 import, 아랫줄 파일 정보 */
+      .summary {
+        display: grid;
+        gap: 14px;
+        padding: 18px 20px;
+      }
+
+      .import-line {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        padding: 10px 10px 10px 16px;
+        border-radius: 12px;
+        background: var(--code-bg);
+        color: var(--code-text);
+        font-family: var(--mono);
+        font-size: 13px;
+      }
+
+      .import-line span {
+        flex: 1;
+        min-width: 0;
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+
+      .facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 32px;
+        padding: 0 4px;
+        font-size: 12.5px;
+        color: var(--text-3);
+      }
+
+      .facts b {
+        display: block;
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .jump {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 14px;
+      }
+
+      .jump span {
+        align-self: center;
+        margin-right: 4px;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--text-3);
+      }
+
+      .jump a {
+        height: 28px;
+        padding: 0 11px;
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--surface);
+        font-size: 12.5px;
+        color: var(--text-2);
+      }
+
+      .jump a:hover {
+        border-color: var(--primary);
+        color: var(--primary-ink);
+      }
+
+      /* ───────── props 표 ───────── */
+      .props td:first-child {
+        white-space: nowrap;
+      }
+
+      .props td:first-child code {
+        font-weight: 700;
+      }
+
+      .props .type {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--violet-ink);
+      }
+
+      .props .def {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--text-2);
+        white-space: nowrap;
+      }
+
+      .props .desc {
+        color: var(--text-2);
+      }
+
+      .props .go {
+        white-space: nowrap;
+      }
+
+      .props .go a {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        color: var(--primary);
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+
+      .props tr {
+        scroll-margin-top: 20px;
+      }
+
+      .more-values {
+        margin-top: 6px;
+        font-size: 12px;
+      }
+
+      .more-values summary {
+        cursor: pointer;
+        color: var(--primary);
+        font-weight: 600;
+      }
+
+      .more-values div {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-top: 6px;
+      }
+
+      .req {
+        margin-left: 4px;
+      }
+
+      /* ───────── 예제 카드 ───────── */
+      .examples {
+        display: grid;
+        gap: 18px;
+      }
+
+      .example {
+        overflow: hidden;
+        scroll-margin-top: 20px;
+      }
+
+      .ex-head {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        padding: 18px 22px 14px;
+      }
+
+      .ex-head h3 {
+        margin: 0 0 2px;
+        font-size: 15.5px;
+      }
+
+      .ex-head p {
+        margin: 0;
+        font-size: 13px;
+        color: var(--text-2);
+      }
+
+      .ex-props {
+        margin-left: auto;
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      .ex-props a {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        height: 24px;
+        padding: 0 8px;
+        border-radius: 7px;
+        background: var(--surface-3);
+        color: var(--text-2);
+        font-family: var(--mono);
+        font-size: 11.5px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .ex-props a:hover {
+        background: var(--primary-soft);
+        color: var(--primary-ink);
+      }
+
+      /* 기기 표시줄: PC·모바일 공통 / 전용 / 소스 다름, PC·모바일 고르기 */
+      .ex-view-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 14px;
+        padding: 8px 10px 8px 14px;
+        border: 1px solid var(--line);
+        border-bottom: 0;
+        border-radius: 16px 16px 0 0;
+        background: var(--surface);
+      }
+
+      .dev-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 24px;
+        padding: 0 9px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .dev-badge::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+
+      .dev-badge.shared {
+        background: var(--primary-soft);
+        color: var(--primary-ink);
+      }
+
+      .dev-badge.pc {
+        background: #e7f7ee;
+        color: #18794e;
+      }
+
+      .dev-badge.mobile {
+        background: #fff4e0;
+        color: #a35a00;
+      }
+
+      .dev-badge.split {
+        background: #f1eafe;
+        color: #6b3fc6;
+      }
+
+      .ex-run-state {
+        padding: 2px 8px;
+        border-radius: 6px;
+        background: var(--surface-3);
+        color: var(--text-2);
+        font-size: 11.5px;
+        font-weight: 600;
+      }
+
+      .ex-run-state[hidden] {
+        display: none;
+      }
+
+      .ex-view-bar .dev-select {
+        margin-left: auto;
+      }
+
+      /* 실행 결과 */
+      .ex-preview {
+        min-height: 96px;
+        margin: 0 14px;
+        padding: 28px 24px;
+        border: 1px solid var(--line);
+        border-bottom: 0;
+        background-color: var(--surface);
+        background-image: radial-gradient(var(--line) 1px, transparent 1px);
+        background-size: 14px 14px;
+        transition: box-shadow 0.2s;
+      }
+
+      .ex-preview[data-device="mobile"] {
+        padding: 20px 16px;
+      }
+
+      .ex-preview[data-device="mobile"] .ex-root {
+        width: 375px;
+        max-width: 100%;
+        min-height: 120px;
+        margin: 0 auto;
+        padding: 20px 16px;
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        background: var(--surface);
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+      }
+
+      .example.edited .ex-preview {
+        box-shadow: inset 0 0 0 2px var(--primary-soft-hover);
+      }
+
+      .ex-error {
+        margin: 0 14px;
+        padding: 10px 14px;
+        border: 1px solid #f7c6cd;
+        border-bottom: 0;
+        background: var(--danger-soft);
+        color: var(--danger-ink);
+        font-family: var(--mono);
+        font-size: 12.5px;
+        white-space: pre-wrap;
+      }
+
+      /* 코드 */
+      .ex-code {
+        margin: 0 14px 14px;
+        border-radius: 0 0 16px 16px;
+        background: var(--code-bg);
+        overflow: hidden;
+      }
+
+      .ex-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        padding: 9px 12px 9px 16px;
+      }
+
+      .ex-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #d7dbf5;
+        white-space: nowrap;
+      }
+
+      .ex-title small {
+        margin-left: 4px;
+        font-family: var(--mono);
+        font-size: 11.5px;
+        font-weight: 500;
+        color: var(--code-muted);
+      }
+
+      .ex-hint {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        margin-left: 4px;
+        padding-left: 10px;
+        border-left: 1px solid var(--code-line);
+        font-size: 12px;
+        color: var(--code-muted);
+      }
+
+      .ex-hint svg {
+        color: #fcd34d;
+      }
+
+      .ex-actions {
+        display: flex;
+        gap: 6px;
+        margin-left: auto;
+      }
+
+      .ex-actions svg {
+        transition: transform 0.15s;
+      }
+
+      /* 고친 뒤 아직 실행하지 않았으면 실행 버튼을 강조 */
+      .code-btn.run.pending {
+        border-color: #6b7cff;
+        background: #4f5bd5;
+        color: #fff;
+      }
+
+      /* 소스가 다른 예제에서 지금 보는 소스 */
+      .ex-src-device {
+        margin-left: 4px;
+        padding: 1px 7px;
+        border-radius: 6px;
+        background: #3b2f63;
+        color: #d4c4ff;
+        font-size: 11.5px;
+      }
+
+      .editor {
+        overflow-x: auto;
+        border-top: 1px solid var(--code-line);
+        font-family: var(--mono);
+        font-size: 13px;
+        line-height: 1.7;
+      }
+
+      .editor[hidden] {
+        display: none;
+      }
+
+      /* 코드가 길면 편집기 전체가 가로로 스크롤 */
+      .editor-body {
+        position: relative;
+        width: max-content;
+        min-width: 100%;
+      }
+
+      .editor-hl {
+        margin: 0;
+        padding: 14px 18px;
+        color: var(--code-text);
+        font: inherit;
+        white-space: pre;
+        tab-size: 2;
+      }
+
+      /* 구역마다 입력칸 하나를 코드 위에 겹친다. 구역 사이의 빈 줄 한 칸만큼 띄움 */
+      .editor-inputs {
+        position: absolute;
+        inset: 0;
+        padding: 14px 18px;
+      }
+
+      .editor-inputs textarea {
+        display: block;
+        width: calc(100% + 12px);
+        margin: 0 -6px 1lh;
+        padding: 0 6px;
+        border: 0;
+        border-radius: 4px;
+        outline: 0;
+        resize: none;
+        overflow: hidden;
+        background: transparent;
+        color: transparent;
+        caret-color: #fff;
+        font: inherit;
+        white-space: pre;
+        tab-size: 2;
+      }
+
+      .editor-inputs textarea:hover {
+        background: rgba(255, 255, 255, 0.03);
+      }
+
+      .editor-inputs textarea:focus {
+        background: rgba(255, 255, 255, 0.05);
+        box-shadow: inset 2px 0 0 #6b7cff;
+      }
+
+      .editor-inputs textarea::selection {
+        background: rgba(124, 183, 255, 0.3);
+      }
+
+      /* 예제 틀 (예제 파일에서 표시 구역 밖에 둔 것) */
+      .demo-stack {
+        display: grid;
+        gap: 10px;
+      }
+
+      .demo-box {
+        padding: 10px 12px;
+        border: 1px dashed var(--line);
+        border-radius: 10px;
+        background: var(--surface);
+      }
+
+      .demo-box > code {
+        display: block;
+        margin-bottom: 8px;
+        padding: 0;
+        background: none;
+        font-size: 11.5px;
+        color: var(--text-3);
+      }
+
+      /* ───────── 이렇게 / 이렇게 하지 않기 ───────── */
+      .dos {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .do {
+        overflow: hidden;
+      }
+
+      .do-head {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 11px 16px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .do.good .do-head {
+        background: var(--success-soft);
+        color: var(--success-ink);
+      }
+
+      .do.bad .do-head {
+        background: var(--danger-soft);
+        color: var(--danger-ink);
+      }
+
+      .do pre.code {
+        border-radius: 0;
+        font-size: 12.5px;
+      }
+
+      .do pre.code .copy {
+        display: none;
+      }
+
+      .do p {
+        margin: 0;
+        padding: 11px 16px;
+        font-size: 12.5px;
+        color: var(--text-2);
+      }
+
+      /* 컴포넌트 소스 */
+      details.source summary {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 14px 18px;
+        cursor: pointer;
+        font-weight: 600;
+        list-style: none;
+      }
+
+      details.source summary::-webkit-details-marker {
+        display: none;
+      }
+
+      details.source summary code {
+        font-weight: 500;
+      }
+
+      details.source summary .chev {
+        margin-left: auto;
+        transition: transform 0.15s;
+      }
+
+      details.source[open] summary .chev {
+        transform: rotate(180deg);
+      }
+
+      details.source pre.code {
+        margin: 0 12px 12px;
+        max-height: 560px;
+      }
+
+      /* ───────── 흉내 낸 Button (front Button.tsx 와 같은 치수·색) ───────── */
+      .b {
+        position: relative;
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        white-space: nowrap;
+        border: 1px solid transparent;
+        font-family: var(--font);
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.15s;
+      }
+
+      .b:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+      }
+
+      .b:not(.b-ghost):active:not(:disabled) {
+        transform: translateY(1px);
+      }
+
+      .b:disabled:not([aria-busy]) {
+        pointer-events: none;
+        opacity: 0.45;
+      }
+
+      .b-ghost:disabled:not([aria-busy]) {
+        opacity: 0.35;
+      }
+
+      .b[aria-busy] {
+        cursor: progress;
+      }
+
+      .b-content {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .b-hide {
+        visibility: hidden;
+      }
+
+      .b-spin {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+      }
+
+      .ic {
+        display: inline-flex;
+      }
+
+      .spin svg {
+        animation: spin 0.8s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* 모양 */
+      .b-line {
+        border-color: var(--line);
+        background: var(--surface);
+        color: var(--text-2);
+        box-shadow: var(--shadow-surface);
+      }
+
+      .b-line:hover:enabled {
+        border-color: var(--line-strong);
+        color: var(--text);
+      }
+
+      .b-fill {
+        background: var(--primary);
+        color: #fff;
+        box-shadow: var(--shadow-primary);
+      }
+
+      .b-fill:hover:enabled {
+        background: var(--primary-600);
+      }
+
+      .b-soft {
+        background: var(--primary-soft);
+        color: var(--primary-ink);
+      }
+
+      .b-soft:hover:enabled {
+        background: var(--primary-soft-hover);
+      }
+
+      .b-ghost {
+        background: transparent;
+        color: var(--text-2);
+      }
+
+      .b-ghost:hover:enabled {
+        background: var(--surface-3);
+        color: var(--text);
+      }
+
+      /* 위험 (action="delete") */
+      .b-danger.b-line,
+      .b-danger.b-soft {
+        border-color: var(--line);
+        background: var(--surface);
+        color: var(--danger-ink);
+      }
+
+      .b-danger.b-line:hover:enabled,
+      .b-danger.b-soft:hover:enabled {
+        border-color: transparent;
+        background: var(--danger-soft);
+      }
+
+      .b-danger.b-fill {
+        background: var(--danger);
+        box-shadow: none;
+      }
+
+      .b-danger.b-fill:hover:enabled {
+        background: var(--danger-ink);
+      }
+
+      /* 크기 */
+      .b-xs {
+        height: 28px;
+        padding: 0 8px;
+        border-radius: 6px;
+        font-size: 12px;
+      }
+
+      .b-sm {
+        height: 32px;
+        padding: 0 11px;
+        border-radius: 8px;
+        font-size: 12.5px;
+      }
+
+      .b-md {
+        height: 38px;
+        padding: 0 14px;
+        border-radius: 11px;
+        font-size: 13.5px;
+      }
+
+      .b-lg {
+        height: 44px;
+        padding: 0 14px;
+        border-radius: 11px;
+        font-size: 13.5px;
+      }
+
+      .b-xl {
+        height: 52px;
+        padding: 0 20px;
+        border-radius: 11px;
+        font-size: 15px;
+      }
+
+      .b-icon {
+        padding: 0;
+        aspect-ratio: 1;
+      }
+
+      .b-icon.b-xs {
+        width: 28px;
+      }
+
+      .b-icon.b-sm {
+        width: 32px;
+      }
+
+      .b-icon.b-md {
+        width: 38px;
+      }
+
+      .b-icon.b-lg {
+        width: 44px;
+      }
+
+      .b-icon.b-xl {
+        width: 52px;
+      }
+
+      .b-icon.b-ghost.b-xs {
+        width: 24px;
+        height: 24px;
+      }
+
+      .b-icon.b-ghost.b-sm {
+        width: 30px;
+        height: 30px;
+      }
+
+      .b-icon.b-ghost.b-md {
+        width: 36px;
+        height: 36px;
+      }
+
+      /* 툴팁 (Tooltip 컴포넌트 흉내) */
+      .b[data-tip]:hover::after {
+        content: attr(data-tip);
+        position: absolute;
+        z-index: 5;
+        bottom: calc(100% + 8px);
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 6px 10px;
+        border-radius: 8px;
+        background: var(--tooltip);
+        color: #fff;
+        font-size: 12.5px;
+        font-weight: 500;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+
+      /* ButtonGroup */
+      .bg {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .bg-left {
+        justify-content: flex-start;
+      }
+
+      .bg-center {
+        justify-content: center;
+      }
+
+      .bg-right {
+        justify-content: flex-end;
+      }
+
+      .bg-between {
+        justify-content: space-between;
+      }
+
+      .bg-full {
+        width: 100%;
+      }
+
+      .bg-full > * {
+        flex: 1;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="app">
+      <aside class="left">
+        <div class="logo"><i>A</i>AWS Admin</div>
+        <nav class="menu">
+          <div class="menu-group">업무</div>
+          <a href="#" class="dim"><i data-icon="settings" data-size="17"></i>시스템 설정</a>
+
+          <div class="menu-group">프론트 가이드</div>
+          <span class="m"><i data-icon="book-open" data-size="17"></i>시작하기</span>
+          <a href="index.html" class="lv3">개요</a>
+          <a href="#" class="lv3">개발 환경<span class="soon">시안 없음</span></a>
+          <a href="#" class="lv3">로컬 세팅<span class="soon">시안 없음</span></a>
+          <a href="layout.html" class="lv3">화면 구성</a>
+          <a href="#" class="lv3">폴더·이름 규칙<span class="soon">시안 없음</span></a>
+          <a href="#" class="lv3">API 호출<span class="soon">시안 없음</span></a>
+          <span class="m open"><i data-icon="blocks" data-size="17"></i>공통 컴포넌트</span>
+          <a href="button.html" class="lv3 active">Button</a>
+          <a href="#" class="lv3">Icon</a>
+          <a href="#" class="lv3">Badge</a>
+          <a href="#" class="lv3">Tooltip</a>
+          <a href="#" class="lv3">Tab</a>
+          <a href="#" class="lv3">Grid · Paging</a>
+          <a href="#" class="lv3">폼 입력</a>
+          <a href="#" class="lv3">날짜 입력</a>
+          <a href="#" class="lv3">알림·확인창 · 팝업</a>
+          <a href="#" class="lv3">toast · loadingbar</a>
+        </nav>
+      </aside>
+
+      <div class="main">
+        <header class="header">
+          <div class="quick">
+            <i data-icon="search" data-size="15"></i>메뉴 빠른 이동<kbd>Ctrl K</kbd>
+          </div>
+          <div class="user"><i></i>홍길동</div>
+        </header>
+        <div class="tabs">
+          <span>대시보드</span>
+          <span>개요</span>
+          <span class="on">Button</span>
+        </div>
+
+        <main class="content">
+          <div class="page-header">
+            <div>
+              <div class="crumb">프론트 가이드 › 공통 컴포넌트 › <b>Button</b></div>
+              <h1>Button</h1>
+              <p>누르면 작업을 실행하는 버튼과, 버튼 여러 개를 묶는 <code>ButtonGroup</code>입니다.</p>
+            </div>
+          </div>
+
+          <div class="guide">
+            <article class="article">
+              <!-- 요약: 가져오는 법과 파일 위치 -->
+              <section class="sec" id="summary">
+                <div class="card summary">
+                  <div class="import-line">
+                    <span><span class="tk-k">import</span> { Button, ButtonGroup } <span class="tk-k">from</span> <span class="tk-s">"@/components/common/Button"</span>;</span>
+                    <button class="code-btn" data-copy='import { Button, ButtonGroup } from "@/components/common/Button";'>
+                      <i data-icon="copy" data-size="13"></i>복사
+                    </button>
+                  </div>
+                  <div class="facts">
+                    <div>파일<b>components/common/Button.tsx</b></div>
+                    <div>종류<b>태그로 쓰는 컴포넌트</b></div>
+                    <div>안에서 쓰는 것<b>Icon · Tooltip</b></div>
+                  </div>
+                </div>
+                <div class="jump">
+                  <span>예제로 바로</span>
+                  <a href="#ex-basic">기본</a>
+                  <a href="#ex-variant">모양</a>
+                  <a href="#ex-action">삭제 버튼</a>
+                  <a href="#ex-size">크기</a>
+                  <a href="#ex-icon">아이콘</a>
+                  <a href="#ex-loading">처리 중</a>
+                  <a href="#ex-disabled">비활성</a>
+                  <a href="#ex-width">너비·높이</a>
+                  <a href="#ex-title">툴팁</a>
+                  <a href="#ex-align">묶음 정렬</a>
+                  <a href="#ex-full">묶음 꽉 채우기</a>
+                  <a href="#ex-footer">입력 화면 아래</a>
+                </div>
+              </section>
+
+              <!-- Props -->
+              <section class="sec" id="props">
+                <h2>Props</h2>
+                <p class="lead">
+                  이름을 누르면 그 값을 쓰는 예제로 갑니다. 표에 없는 <code>&lt;button&gt;</code> 속성(<code>onClick</code>,
+                  <code>aria-label</code>, <code>ref</code> 등)도 그대로 받습니다.
+                </p>
+
+                <h3 id="props-button">Button</h3>
+                <div class="table-wrap">
+                  <table class="t props">
+                    <thead>
+                      <tr>
+                        <th>이름</th>
+                        <th>타입</th>
+                        <th>기본</th>
+                        <th>설명</th>
+                        <th>예제</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr id="prop-variant">
+                        <td><code>variant</code></td>
+                        <td class="type">"line" | "fill" | "soft" | "ghost"</td>
+                        <td class="def">"line"</td>
+                        <td class="desc">모양. <code>fill</code>은 화면의 주 작업 하나에, <code>ghost</code>는 목록 행처럼 아이콘만 두는 자리에 씁니다.</td>
+                        <td class="go"><a href="#ex-variant" data-flash>모양 ↓</a></td>
+                      </tr>
+                      <tr id="prop-action">
+                        <td><code>action</code></td>
+                        <td class="type">ButtonActionType</td>
+                        <td class="def">—</td>
+                        <td class="desc">
+                          작업의 종류. 색이 바뀌는 것은 <code>delete</code>(위험 색)뿐이고, 나머지는 어떤 작업인지 알리는 값입니다.
+                          <details class="more-values">
+                            <summary>값 14개 보기</summary>
+                            <div>
+                              <code>search</code><code>add</code><code>register</code><code>save</code><code>confirm</code><code>edit</code><code>delete</code><code>restore</code><code>cancel</code><code>reset</code><code>download</code><code>settings</code><code>detail</code><code>upload</code>
+                            </div>
+                          </details>
+                        </td>
+                        <td class="go"><a href="#ex-action" data-flash>삭제 버튼 ↓</a></td>
+                      </tr>
+                      <tr id="prop-size">
+                        <td><code>size</code></td>
+                        <td class="type">"xs" | "sm" | "md" | "lg" | "xl"</td>
+                        <td class="def">"md"</td>
+                        <td class="desc">높이 28 · 32 · 38 · 44 · 52px. 폼 입력과 같은 단계라 나란히 두면 높이가 맞습니다.</td>
+                        <td class="go"><a href="#ex-size" data-flash>크기 ↓</a></td>
+                      </tr>
+                      <tr id="prop-icon">
+                        <td><code>icon</code></td>
+                        <td class="type">string</td>
+                        <td class="def">—</td>
+                        <td class="desc">글자 앞에 둘 Lucide 아이콘 이름 (<code>plus</code>, <code>trash-2</code>). 글자 없이 두면 정사각형이 되고 <code>aria-label</code>이 <span class="tag red req">필수</span></td>
+                        <td class="go"><a href="#ex-icon" data-flash>아이콘 ↓</a></td>
+                      </tr>
+                      <tr id="prop-loading">
+                        <td><code>loading</code></td>
+                        <td class="type">boolean</td>
+                        <td class="def">false</td>
+                        <td class="desc">처리 중. 스피너를 보여주고 누를 수 없습니다. 버튼 너비는 그대로입니다.</td>
+                        <td class="go"><a href="#ex-loading" data-flash>처리 중 ↓</a></td>
+                      </tr>
+                      <tr id="prop-disabled">
+                        <td><code>disabled</code></td>
+                        <td class="type">boolean</td>
+                        <td class="def">false</td>
+                        <td class="desc">비활성. 흐리게 보이고 툴팁도 뜨지 않습니다.</td>
+                        <td class="go"><a href="#ex-disabled" data-flash>비활성 ↓</a></td>
+                      </tr>
+                      <tr id="prop-width">
+                        <td><code>width</code></td>
+                        <td class="type">number | string</td>
+                        <td class="def">—</td>
+                        <td class="desc">너비. 숫자는 px. <code>size</code>보다 우선합니다.</td>
+                        <td class="go"><a href="#ex-width" data-flash>너비·높이 ↓</a></td>
+                      </tr>
+                      <tr id="prop-height">
+                        <td><code>height</code></td>
+                        <td class="type">number | string</td>
+                        <td class="def">—</td>
+                        <td class="desc">높이. 숫자는 px. <code>size</code>보다 우선합니다.</td>
+                        <td class="go"><a href="#ex-width" data-flash>너비·높이 ↓</a></td>
+                      </tr>
+                      <tr id="prop-title">
+                        <td><code>title</code></td>
+                        <td class="type">string</td>
+                        <td class="def">—</td>
+                        <td class="desc">마우스를 올리면 툴팁으로 보여줄 설명. 아이콘만 있는 버튼은 생략하면 <code>aria-label</code>을 보여주고, <code>""</code>이면 툴팁이 없습니다. <span class="tag">PC만</span> 터치로는 뜨지 않습니다.</td>
+                        <td class="go"><a href="#ex-title" data-flash>툴팁 ↓</a></td>
+                      </tr>
+                      <tr id="prop-type">
+                        <td><code>type</code></td>
+                        <td class="type">"button" | "submit" | "reset"</td>
+                        <td class="def">"button"</td>
+                        <td class="desc">폼 안에 있어도 실수로 제출되지 않게 기본이 <code>button</code>입니다.</td>
+                        <td class="go">—</td>
+                      </tr>
+                      <tr id="prop-className">
+                        <td><code>className</code></td>
+                        <td class="type">string</td>
+                        <td class="def">—</td>
+                        <td class="desc">배치(바깥 여백, 너비, 정렬)에만 씁니다. 색·크기는 <code>variant</code>·<code>size</code>로 고릅니다. <a href="#dos" class="link">이유 ↓</a></td>
+                        <td class="go">—</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <h3 id="props-group">ButtonGroup</h3>
+                <div class="table-wrap">
+                  <table class="t props">
+                    <thead>
+                      <tr>
+                        <th>이름</th>
+                        <th>타입</th>
+                        <th>기본</th>
+                        <th>설명</th>
+                        <th>예제</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr id="prop-align">
+                        <td><code>align</code></td>
+                        <td class="type">"left" | "center" | "right" | "between"</td>
+                        <td class="def">"left"</td>
+                        <td class="desc">가로 정렬. 버튼 사이 간격은 8px로 정해져 있습니다.</td>
+                        <td class="go"><a href="#ex-align" data-flash>묶음 정렬 ↓</a></td>
+                      </tr>
+                      <tr id="prop-full">
+                        <td><code>full</code></td>
+                        <td class="type">boolean</td>
+                        <td class="def">false</td>
+                        <td class="desc">버튼들이 묶음의 너비를 같은 비율로 나눠 씁니다. 모바일 하단 버튼에 씁니다.</td>
+                        <td class="go"><a href="#ex-full" data-flash>꽉 채우기 ↓</a></td>
+                      </tr>
+                      <tr>
+                        <td><code>className</code></td>
+                        <td class="type">string</td>
+                        <td class="def">—</td>
+                        <td class="desc">배치(바깥 여백, 너비)에만 씁니다.</td>
+                        <td class="go">—</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <!-- 예제 -->
+              <section class="sec" id="examples">
+                <h2>예제</h2>
+                <p class="lead">
+                  결과 위에서 <b>PC</b>와 <b>모바일</b>을 골라 봅니다. 한쪽 전용이면 표시만 하고, 소스가 다르면 고른 기기의 소스가 보입니다.
+                  <b>코드 펼치기</b>를 누르면 예제 파일에서 꼭 필요한 부분만 보입니다. 고친 뒤 <b>실행</b>(<code>Ctrl + Enter</code>)을 누르면
+                  위 화면에 반영되고, <b>원본 복원</b>을 누르면 돌아갑니다. 고친 내용은 저장되지 않습니다.
+                </p>
+
+                <div class="examples">
+                  <div class="example card" id="ex-basic">
+                    <div class="ex-head">
+                      <div>
+                        <h3>기본</h3>
+                        <p>아무 값도 주지 않으면 흰 바탕 버튼입니다. 화면의 주 작업 하나만 <code>fill</code>로 둡니다.</p>
+                      </div>
+                      <div class="ex-props"><a href="#prop-variant" data-flash>variant</a><a href="#prop-action" data-flash>action</a></div>
+                    </div>
+                    <script type="text/plain" data-file="ButtonBasicExample.tsx">
+// @guide-start
+import { Button, ButtonGroup } from "@/components/common/Button";
+// @guide-end
+
+export function ButtonBasicExample() {
+  return (
+    // @guide-start
+    <ButtonGroup>
+      <Button>취소</Button>
+      <Button variant="fill" action="save" onClick={() => alert("저장했습니다")}>
+        저장
+      </Button>
+    </ButtonGroup>
+    // @guide-end
+  );
+}
+                    </script>
+                  </div>
+
+                  <div class="example card" id="ex-variant" data-hint='variant 값을 바꿔 보세요'>
+                    <div class="ex-head">
+                      <div>
+                        <h3>모양 <code>variant</code></h3>
+                        <p><code>ghost</code>는 테두리가 없어 목록 행이나 카드 모서리의 아이콘 버튼에 씁니다.</p>
+                      </div>
+                      <div class="ex-props"><a href="#prop-variant" data-flash>variant</a></div>
+                    </div>
+                    <script type="text/plain" data-file="ButtonVariantExample.tsx">
+// @guide-start
+import { Button, ButtonGroup } from "@/components/common/Button";
+// @guide-end
+
+export function ButtonVariantExample() {
+  return (
+    // @guide-start
+    <ButtonGroup>
+      <Button variant="line">line</Button>
+      <Button variant="fill">fill</Button>
+      <Button variant="soft">soft</Button>
+      <Button variant="ghost" icon="pencil" aria-label="수정" />
+    </ButtonGroup>
+    // @guide-end
+  );
+}
+                    </script>
+                  </div>
+
+                  <div class="example card" id="ex-action">
+                    <div class="ex-head">
+                      <div>
+                        <h3>삭제 버튼 <code>action="delete"</code></h3>
+                        <p>색을 <code>className</code>으로 바꾸지 않고 <code>action</code>을 줍니다. 채운 삭제 버튼은 확인창의 삭제에만 씁니다.</p>
+                      </div>
+                      <div class="ex-props"><a href="#prop-action" data-flash>action</a></div>
+                    </div>
+                    <script type="text/plain" data-file="ButtonActionExample.tsx">
+// @guide-start
+import { Button, ButtonGroup } from "@/components/common/Button";
+// @guide-end
+
+export function ButtonActionExample() {
+  return (
+    // @guide-start
+    <ButtonGroup>
+      <Button action="search" icon="search">조회</Button>
+      <Button action="delete" icon="trash-2">삭제</Button>
+      <Button variant="fill" action="delete">삭제</Button>
+    </ButtonGroup>
+    // @guide-end
+  );
+}
+                    </script>
+                  </div>
+
+                  <div class="example card" id="ex-size" data-hint='size="xl" 을 지우면 기본 md 가 됩니다'>
+                    <div class="ex-head">
+                      <div>
+                        <h3>크기 <code>size</code></h3>
+                        <p>폼 입력과 같은 단계입니다. 조회 조건 줄처럼 입력칸 옆에 두면 높이가 맞습니다.</p>
+                      </div>
+                      <div class="ex-props"><a href="#prop-size" data-flash>size</a></div>
+                    </div>
+                    <script type="text/plain" data-file="ButtonSizeExample.tsx">
+// @guide-start
+import { Button, ButtonGroup } from "@/components/common/Button";
+// @guide-end
+
+export function ButtonSizeExample() {
+  return (
+    // @guide-start
+    <ButtonGroup>
+      <Button size="xs">xs 28</Button>
+      <Button size="sm">sm 32</Button>
+      <Button size="md">md 38</Button>
+      <Button size="lg">lg 44</Button>
+      <Button size="xl">xl 52</Button>
+    </ButtonGroup>
+    // @guide-end
+  );
+}
+                    </script>
+                  </div>
+
+                  <div class="example card" id="ex-icon" data-hint="아이콘 이름은 lucide.dev/icons 에서 찾습니다">
+                    <div class="ex-head">
+                      <div>
+                        <h3>아이콘 <code>icon</code></h3>
+                        <p>글자 없이 아이콘만 두면 정사각형이 됩니다. 이때 <code>aria-label</code>을 꼭 주고, 그 값이 툴팁으로도 보입니다.</p>
+                      </div>
+                      <div class="ex-props"><a href="#prop-icon" data-flash>icon</a><a href="#prop-title" data-flash>title</a></div>
+                    </div>
+                    <script type="text/plain" data-file="ButtonIconExample.tsx">
+// @guide-start
+import { Button, ButtonGroup } from "@/components/common/Button";
+// @guide-end
+
+export function ButtonIconExample() {
+  return (
+    // @guide-start
+    <ButtonGroup>
+      <Button icon="plus">추가</Button>
+      <Button variant="fill" icon="download">다운로드</Button>
+      <Button icon="refresh-cw" aria-label="새로고침" />
+      <Button variant="ghost" icon="ellipsis" aria-label="더 보기" />
+    </ButtonGroup>
+    // @guide-end
+  );
+}
+                    </script>
+                  </div>
+
+                  <div class="example card" id="ex-loading" data-hint="버튼을 눌러 보세요">
+                    <div class="ex-head">
+                      <div>
+                        <h3>처리 중 <code>loading</code></h3>
+                        <p>저장처럼 시간이 걸리는 작업 동안 다시 누르지 못하게 합니다. API 호출은 공통 로딩 표시가 있으니 화면을 잠그지 않는 작업에 씁니다.</p>
+                      </div>
+                      <div class="ex-props"><a href="#prop-loading" data-flash>loading</a></div>
+                    </div>
+                    <script type="text/plain" data-file="ButtonLoadingExample.tsx">
+// @guide-start
+import { useState } from "react";
+import { Button } from "@/components/common/Button";
+// @guide-end
+
+export function ButtonLoadingExample() {
+  // @guide-start
+  const [loading, setLoading] = useState(false);
+
+  function handleSaveClick() {
+    setLoading(true);
+    setTimeout(() => setLoading(false), 1500);
+  }
+  // @guide-end
+
+  return (
+    // @guide-start
+    <Button variant="fill" action="save" loading={loading} onClick={handleSaveClick}>
+      저장
+    </Button>
+    // @guide-end
+  );
+}
+                    </script>
+                  </div>
+
+                  <div class="example card" id="ex-disabled">
+                    <div class="ex-head">
+                      <div>
+                        <h3>비활성 <code>disabled</code></h3>
+                        <p>조건이 맞을 때만 누를 수 있게 합니다. 체크박스 대신 버튼으로 상태를 바꿔 봅니다.</p>
+                      </div>
+                      <div class="ex-props"><a href="#prop-disabled" data-flash>disabled</a></div>
+                    </div>
+                    <script type="text/plain" data-file="ButtonDisabledExample.tsx">
+// @guide-start
+import { useState } from "react";
+import { Button, ButtonGroup } from "@/components/common/Button";
+// @guide-end
+
+export function ButtonDisabledExample() {
+  // @guide-start
+  const [selectedCnt, setSelectedCnt] = useState(0);
+  // @guide-end
+
+  return (
+    // @guide-start
+    <ButtonGroup>
+      <Button icon="plus" onClick={() => setSelectedCnt(selectedCnt + 1)}>
+        행 선택 ({selectedCnt})
+      </Button>
+      <Button action="delete" disabled={selectedCnt === 0}>
+        선택 삭제
+      </Button>
+    </ButtonGroup>
+    // @guide-end
+  );
+}
+                    </script>
+                  </div>
+
+                  <div class="example card" id="ex-width">
+                    <div class="ex-head">
+                      <div>
+                        <h3>너비·높이 <code>width</code> <code>height</code></h3>
+                        <p>단계에 없는 크기만 지정합니다. 숫자는 px이고 문자열은 CSS 값 그대로입니다.</p>
+                      </div>
+                      <div class="ex-props"><a href="#prop-width" data-flash>width</a><a href="#prop-height" data-flash>height</a></div>
+                    </div>
+                    <script type="text/plain" data-file="ButtonWidthExample.tsx">
+// @guide-start
+import { Button, ButtonGroup } from "@/components/common/Button";
+// @guide-end
+
+export function ButtonWidthExample() {
+  return (
+    // @guide-start
+    <ButtonGroup>
+      <Button width={120}>너비 120</Button>
+      <Button width="40%">너비 40%</Button>
+      <Button height={48}>높이 48</Button>
+    </ButtonGroup>
+    // @guide-end
+  );
+}
+                    </script>
+                  </div>
+
+                  <div class="example card" id="ex-title" data-device="pc" data-hint="마우스를 올려 보세요">
+                    <div class="ex-head">
+                      <div>
+                        <h3>툴팁 <code>title</code></h3>
+                        <p>버튼 이름만으로 부족할 때 설명을 더합니다. 아이콘만 있는 버튼은 <code>aria-label</code>이 툴팁이 됩니다. 툴팁은 터치로 뜨지 않아 PC 전용입니다.</p>
+                      </div>
+                      <div class="ex-props"><a href="#prop-title" data-flash>title</a></div>
+                    </div>
+                    <script type="text/plain" data-file="ButtonTitleExample.tsx">
+// @guide-start
+import { Button, ButtonGroup } from "@/components/common/Button";
+// @guide-end
+
+export function ButtonTitleExample() {
+  return (
+    // @guide-start
+    <ButtonGroup>
+      <Button icon="download" title="조회한 목록을 엑셀로 내려받습니다">
+        엑셀
+      </Button>
+      <Button icon="settings" aria-label="설정" />
+    </ButtonGroup>
+    // @guide-end
+  );
+}
+                    </script>
+                  </div>
+
+                  <div class="example card" id="ex-align" data-hint="이름표 틀은 예제용이라 코드에서 뺐습니다">
+                    <div class="ex-head">
+                      <div>
+                        <h3>묶음 정렬 <code>ButtonGroup align</code></h3>
+                        <p>버튼 묶음을 왼쪽, 가운데, 오른쪽, 양 끝에 둡니다. 입력 화면 아래의 취소·저장은 오른쪽에 둡니다.</p>
+                      </div>
+                      <div class="ex-props"><a href="#prop-align" data-flash>align</a></div>
+                    </div>
+                    <script type="text/plain" data-file="ButtonGroupAlignExample.tsx">
+// @guide-start
+import { Button, ButtonGroup } from "@/components/common/Button";
+// @guide-end
+
+export function ButtonGroupAlignExample() {
+  return (
+    <div className="demo-stack">
+      <div className="demo-box">
+        <code>left</code>
+        {/* @guide-start */}
+        <ButtonGroup align="left">
+          <Button action="cancel">취소</Button>
+          <Button variant="fill" action="save">
+            저장
+          </Button>
+        </ButtonGroup>
+        {/* @guide-end */}
+      </div>
+      <div className="demo-box">
+        <code>center</code>
+        {/* @guide-start */}
+        <ButtonGroup align="center">
+          <Button action="cancel">취소</Button>
+          <Button variant="fill" action="save">
+            저장
+          </Button>
+        </ButtonGroup>
+        {/* @guide-end */}
+      </div>
+      <div className="demo-box">
+        <code>right</code>
+        {/* @guide-start */}
+        <ButtonGroup align="right">
+          <Button action="cancel">취소</Button>
+          <Button variant="fill" action="save">
+            저장
+          </Button>
+        </ButtonGroup>
+        {/* @guide-end */}
+      </div>
+      <div className="demo-box">
+        <code>between</code>
+        {/* @guide-start */}
+        <ButtonGroup align="between">
+          <Button action="cancel">취소</Button>
+          <Button variant="fill" action="save">
+            저장
+          </Button>
+        </ButtonGroup>
+        {/* @guide-end */}
+      </div>
+    </div>
+  );
+}
+                    </script>
+                  </div>
+
+                  <div class="example card" id="ex-full">
+                    <div class="ex-head">
+                      <div>
+                        <h3>묶음 꽉 채우기 <code>ButtonGroup full</code></h3>
+                        <p>모바일 하단 시트처럼 버튼들이 같은 너비로 줄을 채웁니다.</p>
+                      </div>
+                      <div class="ex-props"><a href="#prop-full" data-flash>full</a></div>
+                    </div>
+                    <script type="text/plain" data-file="ButtonGroupFullExample.tsx">
+// @guide-start
+import { Button, ButtonGroup } from "@/components/common/Button";
+// @guide-end
+
+export function ButtonGroupFullExample() {
+  return (
+    // @guide-start
+    <ButtonGroup full>
+      <Button action="cancel">취소</Button>
+      <Button variant="fill" action="save">
+        저장
+      </Button>
+    </ButtonGroup>
+    // @guide-end
+  );
+}
+                    </script>
+                  </div>
+
+                  <div class="example card" id="ex-footer">
+                    <div class="ex-head">
+                      <div>
+                        <h3>입력 화면 아래 버튼</h3>
+                        <p>PC는 오른쪽에 모으고, 모바일은 크게 줄을 채웁니다. 기기에 따라 소스가 다른 예제라 PC와 모바일을 골라 각각의 소스를 봅니다.</p>
+                      </div>
+                      <div class="ex-props"><a href="#prop-align" data-flash>align</a><a href="#prop-full" data-flash>full</a><a href="#prop-size" data-flash>size</a></div>
+                    </div>
+                    <script type="text/plain" data-device="pc" data-file="ButtonFormFooterExamplePC.tsx">
+// @guide-start
+import { Button, ButtonGroup } from "@/components/common/Button";
+// @guide-end
+
+export function ButtonFormFooterExamplePC() {
+  return (
+    // @guide-start
+    <ButtonGroup align="right">
+      <Button action="cancel">취소</Button>
+      <Button variant="fill" action="save">
+        저장
+      </Button>
+    </ButtonGroup>
+    // @guide-end
+  );
+}
+                    </script>
+                    <script type="text/plain" data-device="mobile" data-file="ButtonFormFooterExampleMO.tsx">
+// @guide-start
+import { Button, ButtonGroup } from "@/components/common/Button";
+// @guide-end
+
+export function ButtonFormFooterExampleMO() {
+  return (
+    // @guide-start
+    <ButtonGroup full>
+      <Button size="lg" action="cancel">
+        취소
+      </Button>
+      <Button size="lg" variant="fill" action="save">
+        저장
+      </Button>
+    </ButtonGroup>
+    // @guide-end
+  );
+}
+                    </script>
+                  </div>
+                </div>
+              </section>
+
+              <!-- 이렇게 쓰세요 -->
+              <section class="sec" id="dos">
+                <h2>이렇게 쓰세요</h2>
+                <p class="lead">리뷰에서 자주 고치는 것들입니다.</p>
+                <div class="dos">
+                  <div class="card do good">
+                    <div class="do-head"><i data-icon="check" data-size="15"></i>모양은 props로</div>
+                    <pre class="code" data-lang="tsx">
+&lt;Button action="delete" size="lg" className="ml-auto"&gt;
+  삭제
+&lt;/Button&gt;</pre
+                    >
+                    <p><code>className</code>에는 배치(<code>ml-auto</code>)만 넘깁니다.</p>
+                  </div>
+                  <div class="card do bad">
+                    <div class="do-head"><i data-icon="x" data-size="15"></i>클래스로 색·크기 덮어쓰기</div>
+                    <pre class="code" data-lang="tsx">
+&lt;Button className="bg-red-500 text-white h-12"&gt;
+  삭제
+&lt;/Button&gt;</pre
+                    >
+                    <p>컴포넌트 안의 클래스와 부딪혀 어느 쪽이 적용될지 보장되지 않습니다.</p>
+                  </div>
+                  <div class="card do good">
+                    <div class="do-head"><i data-icon="check" data-size="15"></i>아이콘만 있으면 aria-label</div>
+                    <pre class="code" data-lang="tsx">
+&lt;Button variant="ghost" icon="pencil" aria-label="수정" /&gt;</pre
+                    >
+                    <p>화면 읽기 프로그램이 읽고, 마우스를 올리면 툴팁으로도 보입니다.</p>
+                  </div>
+                  <div class="card do bad">
+                    <div class="do-head"><i data-icon="x" data-size="15"></i>아이콘 버튼을 따로 만들기</div>
+                    <pre class="code" data-lang="tsx">
+&lt;button className="icon-btn"&gt;
+  &lt;Icon name="pencil" /&gt;
+&lt;/button&gt;</pre
+                    >
+                    <p><code>&lt;button&gt;</code>을 직접 쓰지 않고 <code>Button</code>의 <code>icon</code>을 씁니다.</p>
+                  </div>
+                </div>
+              </section>
+
+              <!-- 컴포넌트 소스 -->
+              <section class="sec" id="source">
+                <h2>컴포넌트 소스</h2>
+                <p class="lead">props 표로 부족할 때 봅니다. 소스를 고치려면 먼저 사용처를 확인하고 의논합니다.</p>
+                <details class="card source">
+                  <summary>
+                    <i data-icon="file-code" data-size="16"></i><code>src/components/common/Button.tsx</code>
+                    <i data-icon="chevron-down" data-size="16" class="chev"></i>
+                  </summary>
+                  <pre class="code" data-lang="tsx">
+/**
+ * 공통 버튼(`Button`)과 버튼 묶음(`ButtonGroup`)을 정의한다.
+ *
+ * 모양은 props(`variant`, `size`)로 고르고, `className`에는 배치(바깥 여백, 너비, 정렬)만 넘긴다.
+ */
+import type { ComponentProps } from "react";
+import { Icon } from "@/components/common/Icon";
+import type { IconSizeType } from "@/components/common/Icon";
+import { Tooltip } from "@/components/common/Tooltip";
+
+/**
+ * 버튼 모양.
+ *
+ * - `line`: 흰 바탕, 테두리
+ * - `fill`: 기본 강조색 채움
+ * - `soft`: 연한 강조 바탕
+ * - `ghost`: 투명 바탕, 아이콘만 두는 자리
+ */
+export type ButtonVariantType = "line" | "fill" | "soft" | "ghost";
+
+/** 버튼이 하는 작업의 종류. 색에 영향을 주는 것은 `delete`뿐 */
+export type ButtonActionType =
+  | "search"
+  | "add"
+  | "register"
+  | "save"
+  | "confirm"
+  | "edit"
+  | "delete"
+  | "restore"
+  | "cancel"
+  | "reset"
+  | "download"
+  | "settings"
+  | "detail"
+  | "upload";
+
+/** 버튼 크기. `xs` 28px, `sm` 32px, `md` 38px, `lg` 44px, `xl` 52px */
+export type ButtonSizeType = "xs" | "sm" | "md" | "lg" | "xl";
+
+/** `Button`의 props. 그 밖의 `&lt;button&gt;` 속성도 그대로 받음 */
+type ButtonProps = ComponentProps&lt;"button"&gt; &amp; {
+  /** 모양. 기본 `line` */
+  variant?: ButtonVariantType;
+
+  /** 작업의 종류. `delete`면 위험 색 */
+  action?: ButtonActionType;
+
+  /** 크기. 기본 `md` */
+  size?: ButtonSizeType;
+
+  /**
+   * 글자 앞에 둘 Lucide 아이콘 이름 (예: `plus`).
+   *
+   * 글자 없이 아이콘만 두면 정사각형이 되고, `aria-label` 필수
+   */
+  icon?: string;
+
+  /** 처리 중 여부. `true`면 스피너와 처리 중 커서를 보여주고 누를 수 없음 */
+  loading?: boolean;
+
+  /** 너비. 숫자는 px. `size`보다 우선 */
+  width?: number | string;
+
+  /** 높이. 숫자는 px. `size`보다 우선 */
+  height?: number | string;
+
+  /**
+   * 마우스를 올리면 툴팁으로 보여줄 설명.
+   *
+   * 아이콘만 있는 버튼은 생략하면 `aria-label`을 보여주고, `""`이면 툴팁 없음
+   */
+  title?: string;
+};
+
+/** `ButtonGroup`의 props. 그 밖의 `&lt;div&gt;` 속성도 그대로 받음 */
+type ButtonGroupProps = ComponentProps&lt;"div"&gt; &amp; {
+  /** 가로 정렬. 기본 `left` */
+  align?: "left" | "center" | "right" | "between";
+
+  /** 버튼들이 묶음의 너비를 같은 비율로 나눠 쓰는지 여부 */
+  full?: boolean;
+};
+
+/**
+ * 모든 버튼에 공통인 클래스.
+ *
+ * 비활성 버튼은 마우스 반응을 막음. 처리 중인 버튼은 처리 중 커서가 보이도록 마우스 반응을 남김
+ */
+const BASE_CLASS =
+  "relative inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border font-semibold transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:not-aria-busy:pointer-events-none aria-busy:cursor-progress";
+
+/** 모양별 색. 위험 색이 아닐 때 사용 */
+const VARIANT_CLASS: Record&lt;ButtonVariantType, string&gt; = {
+  line: "border-border bg-surface text-text-muted shadow-surface enabled:hover:border-border-strong enabled:hover:text-text",
+  fill: "border-transparent bg-primary text-white shadow-primary enabled:hover:bg-primary-hover",
+  soft: "border-transparent bg-primary-soft text-primary-ink enabled:hover:bg-primary-soft-hover",
+  ghost:
+    "border-transparent bg-transparent text-text-muted enabled:hover:bg-surface-strong enabled:hover:text-text",
+};
+
+/** 흰 바탕 위험 버튼의 색 */
+const LINE_DANGER_CLASS =
+  "border-border bg-surface text-danger-ink enabled:hover:border-transparent enabled:hover:bg-danger-soft";
+
+/** 위험 색으로 채운 버튼의 색 */
+const FILL_DANGER_CLASS =
+  "border-transparent bg-danger text-white enabled:hover:bg-danger-ink";
+
+/** 글자가 있는 버튼의 크기별 높이, 여백, 글자 크기 */
+const TEXT_SIZE_CLASS: Record&lt;ButtonSizeType, string&gt; = {
+  xs: "h-7 rounded-md px-2 text-control-xs",
+  sm: "h-8 rounded-lg px-2.75 text-control-sm",
+  md: "h-9.5 rounded-control px-3.5 text-control",
+  lg: "h-11 rounded-control px-3.5 text-control",
+  xl: "h-13 rounded-control px-5 text-control-xl",
+};
+
+/** 아이콘만 있는 버튼의 크기별 정사각형 크기 (`line`, `fill`, `soft`) */
+const ICON_SIZE_CLASS: Record&lt;ButtonSizeType, string&gt; = {
+  xs: "size-7 rounded-md",
+  sm: "size-8 rounded-lg",
+  md: "size-9.5 rounded-control",
+  lg: "size-11 rounded-control",
+  xl: "size-13 rounded-control",
+};
+
+/** 아이콘만 있는 `ghost` 버튼의 크기별 정사각형 크기 */
+const GHOST_ICON_SIZE_CLASS: Record&lt;ButtonSizeType, string&gt; = {
+  xs: "size-6 rounded-md",
+  sm: "size-7.5 rounded-lg",
+  md: "size-9 rounded-control",
+  lg: "size-11 rounded-control",
+  xl: "size-13 rounded-control",
+};
+
+/** 버튼 크기별 아이콘 크기. 아이콘만 있는 `ghost` 버튼은 제외 */
+const BUTTON_ICON_SIZE: Record&lt;ButtonSizeType, IconSizeType&gt; = {
+  xs: "sm",
+  sm: "md",
+  md: "md",
+  lg: "md",
+  xl: "lg",
+};
+
+/** 아이콘만 있는 `ghost` 버튼의 크기별 아이콘 크기. 테두리가 없어 아이콘을 크게 둠 */
+const GHOST_BUTTON_ICON_SIZE: Record&lt;ButtonSizeType, IconSizeType&gt; = {
+  xs: "sm",
+  sm: "md",
+  md: "lg",
+  lg: "lg",
+  xl: "xl",
+};
+
+/** 정렬별 클래스 */
+const ALIGN_CLASS: Record&lt;NonNullable&lt;ButtonGroupProps["align"]&gt;, string&gt; = {
+  left: "justify-start",
+  center: "justify-center",
+  right: "justify-end",
+  between: "justify-between",
+};
+
+/**
+ * 모양과 작업 종류에 맞는 색 클래스를 고른다.
+ *
+ * @param variant 버튼 모양
+ * @param action 작업의 종류
+ * @returns 색 클래스
+ */
+function getColorClass(variant: ButtonVariantType, action?: ButtonActionType) {
+  // ghost는 위험 색을 두지 않으므로 작업 종류와 관계없이 같은 색
+  if (variant === "ghost") return VARIANT_CLASS.ghost;
+
+  const isDanger = action === "delete";
+
+  // 위험 색으로 채운 버튼은 확인창의 삭제 버튼
+  if (isDanger &amp;&amp; variant === "fill") return FILL_DANGER_CLASS;
+
+  // 연한 위험 버튼은 두지 않으므로 soft도 흰 바탕 위험 버튼으로 처리
+  if (isDanger) return LINE_DANGER_CLASS;
+
+  return VARIANT_CLASS[variant];
+}
+
+/**
+ * 크기와 아이콘만 있는지에 맞는 크기 클래스를 고른다.
+ *
+ * @param variant 버튼 모양
+ * @param size 버튼 크기
+ * @param isIconOnly 글자 없이 아이콘만 있는지 여부
+ * @returns 크기 클래스
+ */
+function getSizeClass(
+  variant: ButtonVariantType,
+  size: ButtonSizeType,
+  isIconOnly: boolean,
+) {
+  // 글자가 있으면 모양과 관계없이 같은 높이
+  if (!isIconOnly) return TEXT_SIZE_CLASS[size];
+
+  // ghost는 글자 버튼보다 조금 작은 정사각형
+  if (variant === "ghost") return GHOST_ICON_SIZE_CLASS[size];
+
+  return ICON_SIZE_CLASS[size];
+}
+
+/**
+ * 공통 버튼을 그린다.
+ *
+ * @param props 버튼 속성
+ * @param props.variant 모양. 기본 `line`
+ * @param props.action 작업의 종류. `delete`면 위험 색
+ * @param props.size 크기. 기본 `md`
+ * @param props.icon 글자 앞에 둘 아이콘 이름
+ * @param props.loading 처리 중 여부
+ * @param props.width 너비. 숫자는 px
+ * @param props.height 높이. 숫자는 px
+ * @param props.title 툴팁으로 보여줄 설명. 아이콘만 있는 버튼은 생략하면 `aria-label`
+ * @param props.className 배치(바깥 여백, 너비, 정렬)에 쓸 클래스
+ *
+ * @example
+ * &lt;Button variant="fill" action="save" onClick={handleSaveClick}&gt;저장&lt;/Button&gt;
+ * &lt;Button action="delete" icon="trash-2"&gt;삭제&lt;/Button&gt;
+ * &lt;Button variant="ghost" size="sm" icon="pencil" aria-label="수정" /&gt;
+ */
+export function Button({
+  variant = "line",
+  action,
+  size = "md",
+  icon,
+  loading = false,
+  width,
+  height,
+  title,
+  type = "button",
+  disabled,
+  className = "",
+  style,
+  children,
+  ...props
+}: ButtonProps) {
+  const isIconOnly = icon !== undefined &amp;&amp; children == null;
+  const isGhost = variant === "ghost";
+
+  const colorClass = getColorClass(variant, action);
+  const sizeClass = getSizeClass(variant, size, isIconOnly);
+
+  // ghost는 눌러도 움직이지 않고, 비활성일 때 더 흐림
+  const stateClass = isGhost
+    ? "disabled:opacity-35"
+    : "active:translate-y-px disabled:opacity-45";
+
+  // 아이콘만 있는 ghost 버튼은 테두리가 없어 같은 크기의 다른 버튼보다 아이콘을 크게 둠
+  const iconSize =
+    isGhost &amp;&amp; isIconOnly
+      ? GHOST_BUTTON_ICON_SIZE[size]
+      : BUTTON_ICON_SIZE[size];
+
+  // 처리 중에는 글자를 숨기되 자리는 남겨 버튼 너비가 바뀌지 않게 함
+  const contentClass = loading
+    ? "invisible inline-flex items-center gap-1.5"
+    : "inline-flex items-center gap-1.5";
+
+  // 아이콘만 있는 버튼은 뜻을 글로 볼 수 있게 aria-label을 툴팁으로 보여줌
+  const tooltipContent =
+    title ?? (isIconOnly ? props["aria-label"] : undefined);
+
+  return (
+    &lt;Tooltip content={tooltipContent} disabled={disabled || loading}&gt;
+      &lt;button
+        {...props}
+        // 폼 안에 있어도 저장이 실수로 제출되지 않도록 기본값을 button으로 둠
+        type={type}
+        disabled={disabled || loading}
+        aria-busy={loading || undefined}
+        data-action={action}
+        style={{ width, height, ...style }}
+        className={`${BASE_CLASS} ${colorClass} ${sizeClass} ${stateClass} ${className}`}
+      &gt;
+        &lt;span className={contentClass}&gt;
+          {icon &amp;&amp; &lt;Icon name={icon} size={iconSize} /&gt;}
+          {children}
+        &lt;/span&gt;
+
+        {/* 처리 중 스피너. 글자 위에 겹쳐 버튼 크기를 바꾸지 않음 */}
+        {loading &amp;&amp; (
+          &lt;span className="absolute inset-0 grid place-items-center"&gt;
+            &lt;Icon
+              name="loader-circle"
+              size={iconSize}
+              className="animate-spin"
+            /&gt;
+          &lt;/span&gt;
+        )}
+      &lt;/button&gt;
+    &lt;/Tooltip&gt;
+  );
+}
+
+/**
+ * 버튼 여러 개를 8px 간격으로 묶는다.
+ *
+ * @param props 묶음 속성
+ * @param props.align 가로 정렬. 기본 `left`
+ * @param props.full 버튼들이 너비를 같은 비율로 나눠 쓰는지 여부
+ * @param props.className 배치(바깥 여백, 너비)에 쓸 클래스
+ *
+ * @example
+ * &lt;ButtonGroup align="right"&gt;
+ *   &lt;Button action="cancel"&gt;취소&lt;/Button&gt;
+ *   &lt;Button variant="fill" action="save"&gt;저장&lt;/Button&gt;
+ * &lt;/ButtonGroup&gt;
+ */
+export function ButtonGroup({
+  align = "left",
+  full = false,
+  className = "",
+  children,
+  ...props
+}: ButtonGroupProps) {
+  // 하단 시트처럼 버튼들이 같은 너비로 줄을 채우는 경우
+  const fullClass = full ? "w-full *:flex-1" : "";
+
+  return (
+    &lt;div
+      {...props}
+      className={`flex flex-wrap items-center gap-2 ${ALIGN_CLASS[align]} ${fullClass} ${className}`}
+    &gt;
+      {children}
+    &lt;/div&gt;
+  );
+}</pre
+                  >
+                </details>
+              </section>
+            </article>
+
+            <nav class="toc">
+              <div class="toc-title">이 화면의 목차</div>
+              <a href="#summary">가져오기</a>
+              <a href="#props">Props</a>
+              <a href="#props-button" class="sub">Button</a>
+              <a href="#props-group" class="sub">ButtonGroup</a>
+              <a href="#examples">예제</a>
+              <a href="#ex-basic" class="sub">기본</a>
+              <a href="#ex-variant" class="sub">모양</a>
+              <a href="#ex-action" class="sub">삭제 버튼</a>
+              <a href="#ex-size" class="sub">크기</a>
+              <a href="#ex-icon" class="sub">아이콘</a>
+              <a href="#ex-loading" class="sub">처리 중</a>
+              <a href="#ex-disabled" class="sub">비활성</a>
+              <a href="#ex-width" class="sub">너비·높이</a>
+              <a href="#ex-title" class="sub">툴팁</a>
+              <a href="#ex-align" class="sub">묶음 정렬</a>
+              <a href="#ex-full" class="sub">묶음 꽉 채우기</a>
+              <a href="#ex-footer" class="sub">입력 화면 아래</a>
+              <a href="#dos">이렇게 쓰세요</a>
+              <a href="#source">컴포넌트 소스</a>
+            </nav>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <div class="mock-bar">
+      <b>시안 005</b>
+      <a href="index.html">개요</a>
+      <a href="layout.html">화면 구성</a>
+      <a href="button.html" class="on">Button</a>
+    </div>
+  </body>
+</html>
