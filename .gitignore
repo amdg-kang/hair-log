@@ -9,3 +9,5 @@ Thumbs.db
 
 # macOS Finder가 만드는 폴더 설정 파일
 .DS_Store
+
+setup.ps1
