@@ -61,7 +61,7 @@
 - 각 프로젝트의 포맷터 결과가 기준이다. Claude가 작성한 코드도 VS Code에서 저장했을 때와 같아야 한다.
 - 프론트는 Prettier 기본 규칙을 쓴다. Claude가 `front/` 파일을 수정하면 훅(`.claude/hooks/format-front.mjs`)이 자동으로 포맷한다. 훅이 돌지 않은 경우를 대비해 작업을 마치면 `npm run format:check`로 확인한다.
 - Claude가 `front/src/` 파일을 수정하면 훅(`.claude/hooks/check-front-rule.mjs`)이 린트로 검사할 수 없는 `front/CLAUDE.md` 규칙 일부(불리언 props 이름, 이벤트 이름, 타입명, JSX 주석 앞뒤의 빈 줄, 폴더명)를 검사한다. 검사하는 규칙은 훅 파일의 맨 위 주석에 있다. 이런 규칙을 새로 검사하려면 이 훅에 추가한다.
-- Claude가 `front/CLAUDE.md`를 수정하면 훅(`.claude/hooks/remind-front-guide.mjs`)이 바뀐 규칙의 가이드 화면도 고치라고 알린다.
+- Claude가 `front/CLAUDE.md`를 수정하면 훅(`.claude/hooks/remind-front-guide.mjs`)이 `front/README.md`의 같은 내용도 고치라고 알린다.
 
 ## 설정 파일의 주석
 

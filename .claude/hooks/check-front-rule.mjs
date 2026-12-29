@@ -3,7 +3,7 @@
  * Claude가 front/src/ 아래 파일을 Write/Edit 한 직후, 글로만 적힌 front/CLAUDE.md 규칙 중 정규식으로 찾을 수 있는 것을 검사한다.
  * 어긴 줄을 찾으면 종료 코드 2로 끝내 그 줄을 Claude에게 알리고, 고치게 한다.
  *
- * 검사하는 규칙. 규칙을 더하거나 빼면 프론트 가이드의 소스 검사 화면(front/src/features/guide/front/start/StartCheck.tsx)의 표도 고친다.
+ * 검사하는 규칙.
  * - 불리언 props·옵션에 `is`/`has`/`can`/`should`를 붙이지 않는다. ("변수명")
  *   이름이 `Props`·`Options`로 끝나는 type/interface의 첫 단계 필드만 본다. 줄 단위로 찾으므로 한 줄에 여러 필드를 쓰면 놓친다.
  * - 타입 이름은 `Props`·`Options`·`State`·`Type` 중 하나로 끝난다. ("타입명")
@@ -18,7 +18,7 @@
  *   이벤트로 끝나는데 그 앞에 이벤트가 아닌 대상이 있는 이름(`handleSaveClick`, `onPageChange`)을 찾는다.
  * - 스크립트로 PC·모바일을 나눌 때는 `useDevice()`만 쓴다. ("화면 틀")
  *   스토어의 `isMobile`을 직접 읽거나(`state.isMobile`, `getState().isMobile`) `matchMedia(`를 부르는 줄을 찾는다.
- *   판단을 맡은 `hooks/useDevice.ts`, `components/layout/layoutStore.ts`와, 틀린 예를 글로 보여줄 수 있는 가이드(`features/guide/`)는 검사하지 않는다.
+ *   판단을 맡은 `hooks/useDevice.ts`, `components/layout/layoutStore.ts`는 검사하지 않는다.
  */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -34,9 +34,9 @@ const src = path.join(root, "front", "src");
 // 화면 모드를 useDevice() 밖에서 직접 읽는 코드 (예: `state.isMobile`, `getState().isMobile`, `window.matchMedia(`)
 const DEVICE_READ_PATTERN = /\bstate\.isMobile\b|getState\(\)\.isMobile\b|matchMedia\(/;
 
-// 화면 모드를 직접 읽어도 되는 파일. 판단을 맡은 곳과, 틀린 예를 글로 보여줄 수 있는 가이드
+// 화면 모드를 직접 읽어도 되는 파일. 판단을 맡은 곳
 const DEVICE_READ_ALLOWED_PATTERN =
-  /^(hooks\/useDevice\.ts|components\/layout\/layoutStore\.ts|features\/guide\/)/;
+  /^(hooks\/useDevice\.ts|components\/layout\/layoutStore\.ts)/;
 
 // props·옵션 타입 선언의 시작 (예: `type ButtonProps = {`, `export type AlertLayerOptions = {`)
 const PROPS_TYPE_PATTERN =

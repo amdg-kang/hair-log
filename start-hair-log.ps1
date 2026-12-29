@@ -6,7 +6,7 @@
 처음 받은 PC라면 먼저 README.md 의 "로컬 HTTPS 설정"을 한 번 한다.
 
 .EXAMPLE
-.\start-aws.ps1
+.\start-hair-log.ps1
 #>
 
 # 스크립트 오류 처리 정책

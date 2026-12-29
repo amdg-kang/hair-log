@@ -5,28 +5,46 @@
 
 ## 사전 준비
 
-아래 프로그램이 설치돼 있어야 합니다. (Windows 기준)
+아래 프로그램이 필요합니다. (Windows 기준)
 
-| 프로그램 | 버전       | 비고                                                           |
-| -------- | ---------- | -------------------------------------------------------------- |
-| Git      | 최신       | Git for Windows                                                |
-| Node.js  | 22.12 이상 | https://nodejs.org                                             |
-| VS Code  | 최신       | 폴더를 열면 추천 확장(Prettier, oxc, PowerShell) 설치를 안내함 |
+| 프로그램 | 버전       | 비고                            |
+| -------- | ---------- | ------------------------------- |
+| VS Code  | 최신       | 직접 설치합니다                 |
+| Git      | 최신       | 없으면 `setup.ps1`이 설치합니다 |
+| Node.js  | 22.12 이상 | 없으면 `setup.ps1`이 설치합니다 |
 
 ## 처음 한 번만
 
-**1. 저장소 받기**
+**1. `setup.ps1` 실행**
+
+`setup.ps1`은 저장소에 없습니다. 담당자에게 따로 받습니다.
+
+빈 폴더(예: `workspace_aws`)에 `setup.ps1`을 넣고, 그 폴더를 VS Code로 열어 터미널에서 실행합니다.
+
+```powershell
+.\setup.ps1
+```
+
+Git과 Node.js 설치, 저장소 연결, 소스 받기(`front/` 포함), 모듈 설치, VS Code 확장 추가까지 차례로 진행합니다. 화면 안내에 따라 입력하고, GitHub 계정은 `amdg-kang`, 저장소 이름은 `aws`를 입력합니다. 중간에 멈추면 안내대로 해결한 뒤 다시 실행하면 됩니다.
+
+"스크립트를 실행할 수 없습니다"라는 오류가 나면 아래 명령을 한 번 실행한 뒤 다시 시도합니다.
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+Unblock-File .\setup.ps1
+```
+
+`setup.ps1` 없이 하려면 Git과 Node.js를 직접 설치하고 저장소를 받은 뒤 `workspace_aws` 폴더를 VS Code로 엽니다.
 
 ```powershell
 git clone --recurse-submodules https://github.com/amdg-kang/aws.git workspace_aws
-cd workspace_aws
 ```
 
-`front/`와 `back/`은 별도 저장소(서브모듈)입니다. `--recurse-submodules`를 빼고 받아서 폴더가 비어 있으면 `git submodule update --init`을 실행합니다.
+어느 방법이든 VS Code에서는 루트 폴더를 엽니다. `front` 폴더만 따로 열면 워크스페이스 설정이 적용되지 않습니다.
 
 **2. 로컬 HTTPS 설정**
 
-로컬 주소가 HTTPS라서 PC마다 인증서와 hosts 등록이 필요합니다. 워크스페이스 루트에서 실행합니다.
+`setup.ps1`이 하지 않는 단계라 직접 해야 합니다. 로컬 주소가 HTTPS라서 PC마다 인증서와 hosts 등록이 필요합니다. 워크스페이스 루트에서 실행합니다.
 
 ```powershell
 winget install --id FiloSottile.mkcert -e
@@ -44,20 +62,10 @@ hosts 파일은 **관리자 권한으로 연 PowerShell**에서 등록합니다.
 Add-Content -LiteralPath "$env:SystemRoot\System32\drivers\etc\hosts" -Encoding ascii -Value "", "127.0.0.1 local.hair-log.kr"
 ```
 
-"스크립트를 실행할 수 없습니다"라는 오류가 나면 아래 명령을 한 번 실행한 뒤 다시 시도합니다.
-
-```powershell
-Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
-```
-
-**3. VS Code에서 폴더 열기**
-
-`workspace_aws` 폴더를 엽니다. `front` 폴더만 따로 열면 워크스페이스 설정이 적용되지 않습니다.
-
 ## 매일 실행
 
 ```powershell
-.\start-aws.ps1
+.\start-hair-log.ps1
 ```
 
 브라우저가 자동으로 열립니다. 주소는 **https://local.hair-log.kr** 입니다.
@@ -77,14 +85,14 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 
 ```
 workspace_aws/
-├─ README.md        이 문서
-├─ start-aws.ps1    로컬 실행
-├─ front/           프론트 (React + Vite + TypeScript) — 별도 저장소 aws-front
-├─ back/            백엔드 (아직 없음) — 별도 저장소 aws-back
-├─ setup.ps1        PC 초기 설정 (저장소에 올리지 않음)
+├─ README.md             이 문서
+├─ start-hair-log.ps1    로컬 실행
+├─ front/                프론트 (React + Vite + TypeScript) — 별도 저장소 aws-front
+├─ back/                 백엔드 (아직 없음) — 별도 저장소 aws-back
+├─ setup.ps1             PC 초기 설정 (저장소에 올리지 않음)
 │
-├─ .claude/         AI(Claude Code) 작업 지침과 공용 설정
-├─ .vscode/         편집기 설정, 추천 확장
+├─ .claude/              AI(Claude Code) 작업 지침과 공용 설정
+├─ .vscode/              편집기 설정, 추천 확장
 └─ .editorconfig, .gitattributes, .gitignore
 ```
 
