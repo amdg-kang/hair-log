@@ -21,22 +21,14 @@
 ├─ start-aws.ps1    로컬 실행 (매일 쓰므로 루트에 둔다)
 ├─ front/           React + Vite + TypeScript 프론트 (서브모듈 → aws-front)
 ├─ back/            백엔드 (서브모듈 → aws-back, 아직 없음)
-├─ scripts/         setup-aws.ps1(PC 초기 설정), update-icon-list.ps1(Icon 가이드의 아이콘 목록 데이터)
-├─ work/            디자인 시안 등 작업물 (배포하지 않음)
-├─ todo/            다음 세션에서 이어 갈 할 일 문서
+├─ setup.ps1        PC 초기 설정 (저장소에 올리지 않는다)
 ├─ .claude/         이 지침, Claude Code 공용 설정과 훅
 ├─ .vscode/         편집기 설정, 추천 확장
 └─ .editorconfig / .gitattributes / .gitignore
 ```
 
-- 루트에는 `README.md`, `start-aws.ps1`, `front/`, `back/`, `scripts/` 외의 일반 파일을 만들지 않는다. 루트가 복잡해지지 않게 하기 위한 규칙이다.
+- 루트에는 `README.md`, `start-aws.ps1`, `setup.ps1`, `front/`, `back/` 외의 일반 파일을 만들지 않는다. 루트가 복잡해지지 않게 하기 위한 규칙이다.
 - 도구가 루트에서만 읽는 설정 파일(점으로 시작하는 파일)만 예외다.
-- `work/`는 디자인 시안 같은 작업물을 두는 폴더다. git에 올려 다른 PC와 공유하지만, 배포하지 않고 소스에서 참조하지 않는다.
-  - 작업 하나마다 `work/<세 자리 번호>.<영문 이름>/` 폴더를 만든다. 번호는 이어서 붙인다. (예: `work/001.admin-design/`)
-  - 시안 폴더의 `README.md`는 사용자가 고치라고 할 때만 고친다. 시안을 고쳐서 README와 달라져도 먼저 알리기만 한다.
-- `todo/`는 다음 세션에서 이어 갈 할 일을 적어 두는 폴더다. git에 올려 다른 PC에서도 이어 갈 수 있게 한다.
-  - 할 일 하나마다 `todo/<세 자리 번호>.<영문 이름>.md` 파일 하나를 둔다. 번호는 할 순서다. (예: `todo/001.layer.md`) 정해진 것, 정해지지 않은 것, 같이 바꿀 것을 적는다.
-  - 할 일을 끝내면 결정 내용을 코드와 지침에 옮기고, 그 파일을 지우지 않고 `todo/done/`으로 옮긴다. 파일 이름은 그대로 둔다.
 
 ## 규칙은 이 저장소에 기록한다
 
@@ -44,7 +36,7 @@
 - 공통 규칙은 이 파일에, 프로젝트 전용 규칙은 해당 폴더의 `CLAUDE.md`에 쓴다.
 - 도구로 강제할 수 있는 규칙은 글로만 쓰지 말고 설정 파일로 옮긴다. (`.editorconfig`, `.gitattributes`, Prettier, `.vscode/settings.json`, `.claude/settings.json`)
 - 사용자가 고치라고 한 내용을 모두 주석이나 지침에 옮기지 않는다. 개발자가 코드를 쓰거나 고칠 때 알아야 하는 것만 적는다. (지키지 않으면 문제가 생기는 규칙, 코드만 봐서는 알 수 없는 이유) 코드를 읽으면 알 수 있는 동작, 이미 다른 규칙에 포함된 내용, 사용자와 주고받은 결정 과정은 적지 않는다.
-- 새 PC에서 필요한 준비 단계가 생기면 `scripts/setup-aws.ps1`과 루트 `README.md`에 반영한다.
+- 새 PC에서 필요한 준비 단계가 생기면 `setup.ps1`과 루트 `README.md`에 반영한다.
 
 ## 일관성
 
@@ -68,7 +60,7 @@
 
 - 각 프로젝트의 포맷터 결과가 기준이다. Claude가 작성한 코드도 VS Code에서 저장했을 때와 같아야 한다.
 - 프론트는 Prettier 기본 규칙을 쓴다. Claude가 `front/` 파일을 수정하면 훅(`.claude/hooks/format-front.mjs`)이 자동으로 포맷한다. 훅이 돌지 않은 경우를 대비해 작업을 마치면 `npm run format:check`로 확인한다.
-- Claude가 `front/src/` 파일을 수정하면 훅(`.claude/hooks/check-front-rule.mjs`)이 린트로 검사할 수 없는 `front/CLAUDE.md` 규칙 일부(시안 언급, 불리언 props 이름, 이벤트 이름, 타입명, JSX 주석 앞뒤의 빈 줄, 폴더명)를 검사한다. 검사하는 규칙은 훅 파일의 맨 위 주석에 있다. 이런 규칙을 새로 검사하려면 이 훅에 추가한다.
+- Claude가 `front/src/` 파일을 수정하면 훅(`.claude/hooks/check-front-rule.mjs`)이 린트로 검사할 수 없는 `front/CLAUDE.md` 규칙 일부(불리언 props 이름, 이벤트 이름, 타입명, JSX 주석 앞뒤의 빈 줄, 폴더명)를 검사한다. 검사하는 규칙은 훅 파일의 맨 위 주석에 있다. 이런 규칙을 새로 검사하려면 이 훅에 추가한다.
 - Claude가 `front/CLAUDE.md`를 수정하면 훅(`.claude/hooks/remind-front-guide.mjs`)이 바뀐 규칙의 가이드 화면도 고치라고 알린다.
 
 ## 설정 파일의 주석
@@ -83,9 +75,9 @@
 
 | 환경 | 도메인                    | 구분 이름   |
 | ---- | ------------------------- | ----------- |
-| 로컬 | https://local.aws.amdg.kr | `localhost` |
-| 개발 | https://dev.aws.amdg.kr   | `dev`       |
-| 운영 | https://aws.amdg.kr       | `prod`      |
+| 로컬 | https://local.hair-log.kr | `localhost` |
+| 개발 | https://dev.hair-log.kr   | `dev`       |
+| 운영 | https://hair-log.kr       | `prod`      |
 
 - 로컬은 HTTPS(포트 443)다. 인증서는 mkcert로 PC마다 만들고 저장소에 올리지 않는다.
 - 코드에서 쓰는 환경 값(`VITE_APP_ENV`)은 `local` / `dev` / `prod`다.
@@ -94,8 +86,7 @@
 
 ## 스크립트
 
-- 실행 스크립트는 `scripts/`에 PowerShell로 둔다. 사용자는 워크스페이스 루트에서 `.\scripts\<이름>.ps1`로 실행한다.
-- 예외: 매일 쓰는 `start-aws.ps1`은 루트에 두고 `.\start-aws.ps1`로 실행한다.
+- 실행 스크립트는 루트에 PowerShell로 둔다. 사용자는 워크스페이스 루트에서 `.\<이름>.ps1`로 실행한다.
 - 스크립트를 고치면 **워크스페이스 루트에서** 실제로 실행해 확인한다. 다른 폴더에서 테스트하면 경로 문제를 놓친다.
 - 개발 서버는 뜨면서 브라우저를 연다. 확인만 할 때는 `BROWSER=none` 환경변수로 막는다.
 

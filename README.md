@@ -22,25 +22,27 @@ git clone --recurse-submodules https://github.com/amdg-kang/aws.git workspace_aw
 cd workspace_aws
 ```
 
-`front/`와 `back/`은 별도 저장소(서브모듈)입니다. `--recurse-submodules`를 빼고 받아서 폴더가 비어 있어도 다음 단계의 스크립트가 채워 줍니다.
+`front/`와 `back/`은 별도 저장소(서브모듈)입니다. `--recurse-submodules`를 빼고 받아서 폴더가 비어 있으면 `git submodule update --init`을 실행합니다.
 
-**2. PC 초기 설정**
+**2. 로컬 HTTPS 설정**
+
+로컬 주소가 HTTPS라서 PC마다 인증서와 hosts 등록이 필요합니다. 워크스페이스 루트에서 실행합니다.
 
 ```powershell
-.\scripts\setup-aws.ps1
+winget install --id FiloSottile.mkcert -e
+mkcert -install
+New-Item -ItemType Directory -Force front\certs
+mkcert -cert-file front\certs\local.hair-log.kr.pem -key-file front\certs\local.hair-log.kr-key.pem local.hair-log.kr localhost 127.0.0.1 ::1
 ```
 
-이 스크립트가 아래를 한 번에 처리합니다. 여러 번 실행해도 안전합니다.
+- `mkcert -install`을 실행하면 Windows 보안 경고 창이 뜹니다. 로컬 인증서를 신뢰하도록 등록하는 것이므로 **"예"**를 눌러주세요.
+- 설치 직후 `mkcert`를 찾을 수 없다고 나오면 터미널을 새로 엽니다.
 
-- 서브모듈(`front/`, `back/`) 내려받기
-- 로컬 HTTPS 인증서 생성 (mkcert 설치 포함)
-- hosts 파일에 `local.aws.amdg.kr` 등록
-- 프론트 의존성 설치 (`npm install`)
+hosts 파일은 **관리자 권한으로 연 PowerShell**에서 등록합니다.
 
-실행 중에 확인 창이 두 번 뜰 수 있습니다. 둘 다 **"예"**를 눌러주세요.
-
-- **Windows 보안 경고:** 로컬 인증서를 신뢰하도록 등록합니다.
-- **관리자 권한(UAC):** hosts 파일을 수정합니다.
+```powershell
+Add-Content -LiteralPath "$env:SystemRoot\System32\drivers\etc\hosts" -Encoding ascii -Value "", "127.0.0.1 local.hair-log.kr"
+```
 
 "스크립트를 실행할 수 없습니다"라는 오류가 나면 아래 명령을 한 번 실행한 뒤 다시 시도합니다.
 
@@ -58,16 +60,16 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 .\start-aws.ps1
 ```
 
-브라우저가 자동으로 열립니다. 주소는 **https://local.aws.amdg.kr** 입니다.
+브라우저가 자동으로 열립니다. 주소는 **https://local.hair-log.kr** 입니다.
 종료는 터미널에서 `Ctrl + C`입니다.
 
 ## 환경
 
 | 환경 | 주소                      | 명령 (`front/`에서)  | 설정 파일              |
 | ---- | ------------------------- | -------------------- | ---------------------- |
-| 로컬 | https://local.aws.amdg.kr | `npm run dev`        | `front/.env.localhost` |
-| 개발 | https://dev.aws.amdg.kr   | `npm run build:dev`  | `front/.env.dev`       |
-| 운영 | https://aws.amdg.kr       | `npm run build:prod` | `front/.env.prod`      |
+| 로컬 | https://local.hair-log.kr | `npm run dev`        | `front/.env.localhost` |
+| 개발 | https://dev.hair-log.kr   | `npm run build:dev`  | `front/.env.dev`       |
+| 운영 | https://hair-log.kr       | `npm run build:prod` | `front/.env.prod`      |
 
 빌드 결과물은 `front/dist/dev`, `front/dist/prod`에 따로 만들어집니다. 배포할 때는 해당 폴더의 내용만 올립니다.
 
@@ -79,9 +81,7 @@ workspace_aws/
 ├─ start-aws.ps1    로컬 실행
 ├─ front/           프론트 (React + Vite + TypeScript) — 별도 저장소 aws-front
 ├─ back/            백엔드 (아직 없음) — 별도 저장소 aws-back
-├─ scripts/         setup-aws.ps1(PC 초기 설정), update-icon-list.ps1(Icon 가이드의 아이콘 목록 데이터)
-├─ work/            디자인 시안 등 작업물 (배포하지 않음)
-├─ todo/            다음에 이어 갈 할 일 문서
+├─ setup.ps1        PC 초기 설정 (저장소에 올리지 않음)
 │
 ├─ .claude/         AI(Claude Code) 작업 지침과 공용 설정
 ├─ .vscode/         편집기 설정, 추천 확장
@@ -153,10 +153,10 @@ git pull --recurse-submodules
 
 | 증상                                 | 원인과 해결                                                                                      |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| `front` 폴더가 비어 있음             | 서브모듈을 받지 않았습니다. `.\scripts\setup-aws.ps1`을 실행합니다.                              |
-| `로컬 인증서가 없습니다`             | `.\scripts\setup-aws.ps1`을 아직 실행하지 않았습니다.                                            |
+| `front` 폴더가 비어 있음             | 서브모듈을 받지 않았습니다. `git submodule update --init`을 실행합니다.                          |
+| `로컬 인증서가 없습니다`             | 위의 "로컬 HTTPS 설정"을 아직 하지 않았습니다.                                                   |
 | `Port 443 is already in use`         | 다른 프로그램(IIS, 다른 로컬 웹서버 등)이 443 포트를 쓰고 있습니다. 그 프로그램을 종료합니다.    |
-| 브라우저에서 사이트에 연결할 수 없음 | hosts 등록이 빠졌습니다. `setup-aws.ps1`을 다시 실행합니다.                                      |
+| 브라우저에서 사이트에 연결할 수 없음 | hosts 등록이 빠졌습니다. 위의 "로컬 HTTPS 설정"에서 hosts를 등록합니다.                          |
 | 브라우저에 인증서 경고가 뜸          | Firefox는 Windows 인증서 저장소를 쓰지 않아 경고가 뜰 수 있습니다. Chrome이나 Edge를 씁니다.     |
 | 화면은 뜨는데 API 호출이 502로 실패  | 로컬 백엔드가 떠 있지 않습니다. 프록시 대상은 `front/.env.localhost`의 `API_PROXY_TARGET`입니다. |
 | `알 수 없는 mode` 오류               | `vite`를 직접 실행했습니다. `npm run dev`, `build:dev`, `build:prod`로 실행합니다.               |

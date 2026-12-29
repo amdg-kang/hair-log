@@ -1,9 +1,9 @@
 ﻿<#
 .SYNOPSIS
-프론트 로컬 개발 서버 실행 (https://local.aws.amdg.kr)
+프론트 로컬 개발 서버 실행 (https://local.hair-log.kr)
 
 .DESCRIPTION
-처음 받은 PC라면 먼저 .\scripts\setup-aws.ps1 을 한 번 실행한다.
+처음 받은 PC라면 먼저 README.md 의 "로컬 HTTPS 설정"을 한 번 한다.
 
 .EXAMPLE
 .\start-aws.ps1
@@ -25,10 +25,10 @@ if (-not (Test-Path -LiteralPath (Join-Path $awsFrontPath 'package.json') -PathT
     throw 'front/package.json 을 찾을 수 없습니다. 스크립트는 워크스페이스 루트에 있어야 합니다.'
 }
 
-# 로컬 HTTPS 인증서가 있는지 확인 (PC마다 setup-aws.ps1 로 생성)
-if (-not (Test-Path -LiteralPath (Join-Path $awsFrontPath 'certs\local.aws.amdg.kr.pem') -PathType Leaf)) {
+# 로컬 HTTPS 인증서가 있는지 확인 (PC마다 README.md 의 "로컬 HTTPS 설정"으로 생성)
+if (-not (Test-Path -LiteralPath (Join-Path $awsFrontPath 'certs\local.hair-log.kr.pem') -PathType Leaf)) {
 
-    throw '로컬 인증서가 없습니다. 먼저 .\scripts\setup-aws.ps1 을 실행하세요.'
+    throw '로컬 인증서가 없습니다. README.md 의 "로컬 HTTPS 설정"을 먼저 하세요.'
 }
 
 # 프론트 개발 서버 실행 도구

@@ -4,7 +4,6 @@
  * 어긴 줄을 찾으면 종료 코드 2로 끝내 그 줄을 Claude에게 알리고, 고치게 한다.
  *
  * 검사하는 규칙. 규칙을 더하거나 빼면 프론트 가이드의 소스 검사 화면(front/src/features/guide/front/start/StartCheck.tsx)의 표도 고친다.
- * - 소스에 디자인 시안을 언급하지 않는다. ("디자인") 시안은 배포하지 않는 참고용 작업물(work/)이다.
  * - 불리언 props·옵션에 `is`/`has`/`can`/`should`를 붙이지 않는다. ("변수명")
  *   이름이 `Props`·`Options`로 끝나는 type/interface의 첫 단계 필드만 본다. 줄 단위로 찾으므로 한 줄에 여러 필드를 쓰면 놓친다.
  * - 타입 이름은 `Props`·`Options`·`State`·`Type` 중 하나로 끝난다. ("타입명")
@@ -38,9 +37,6 @@ const DEVICE_READ_PATTERN = /\bstate\.isMobile\b|getState\(\)\.isMobile\b|matchM
 // 화면 모드를 직접 읽어도 되는 파일. 판단을 맡은 곳과, 틀린 예를 글로 보여줄 수 있는 가이드
 const DEVICE_READ_ALLOWED_PATTERN =
   /^(hooks\/useDevice\.ts|components\/layout\/layoutStore\.ts|features\/guide\/)/;
-
-// 시안을 가리키는 말: "시안", 작업 폴더 경로(work/001. ...)
-const DESIGN_DRAFT_PATTERN = /시안|work\/\d{3}/;
 
 // props·옵션 타입 선언의 시작 (예: `type ButtonProps = {`, `export type AlertLayerOptions = {`)
 const PROPS_TYPE_PATTERN =
@@ -179,22 +175,6 @@ function findUnsuffixedTypeLineList(lineList) {
 }
 
 /**
- * 디자인 시안을 언급한 줄을 찾는다.
- *
- * @param lineList 파일의 줄 목록
- * @returns 찾은 줄. `줄 번호: 내용` 형식
- */
-function findDesignDraftLineList(lineList) {
-  const foundList = [];
-  lineList.forEach((line, i) => {
-    if (DESIGN_DRAFT_PATTERN.test(line)) {
-      foundList.push(`${i + 1}: ${line.trim()}`);
-    }
-  });
-  return foundList;
-}
-
-/**
  * 화면 모드(PC·모바일)를 `useDevice()` 밖에서 직접 읽는 줄을 찾는다.
  *
  * @param lineList 파일의 줄 목록
@@ -315,7 +295,6 @@ const upperFolderList = path
   .filter((folder) => /^[A-Z]/.test(folder));
 
 const lineList = readFileSync(target, "utf8").split("\n");
-const designDraftLineList = findDesignDraftLineList(lineList);
 const prefixedPropLineList = findPropsFieldLineList(lineList, (line) =>
   PREFIXED_FIELD_PATTERN.test(line),
 );
@@ -347,12 +326,6 @@ const deviceReadLineList = DEVICE_READ_ALLOWED_PATTERN.test(
 const messageList = [];
 
 // 규칙마다 어긴 줄이 있을 때만 안내를 붙임
-if (designDraftLineList.length > 0) {
-  messageList.push(
-    '디자인 시안을 언급한 줄이 있다. 시안 이야기를 빼고 그 값이 무엇인지만 쓴다. (front/CLAUDE.md "디자인")',
-    ...designDraftLineList,
-  );
-}
 if (prefixedPropLineList.length > 0) {
   messageList.push(
     '불리언 props·옵션에 is/has/can/should가 붙어 있다. 접두어 없이 상태 단어만 쓴다. (front/CLAUDE.md "변수명")',
