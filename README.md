@@ -1,4 +1,4 @@
-# AWS 워크스페이스
+# HAIR LOG 워크스페이스
 
 > **처음 받았다면 반드시 읽어주세요.**
 > 아래 "처음 한 번만" 순서를 따라야 로컬에서 실행됩니다.
@@ -19,13 +19,13 @@
 
 `setup.ps1`은 저장소에 없습니다. 담당자에게 따로 받습니다.
 
-빈 폴더(예: `workspace_aws`)에 `setup.ps1`을 넣고, 그 폴더를 VS Code로 열어 터미널에서 실행합니다.
+빈 폴더(예: `hair-log`)에 `setup.ps1`을 넣고, 그 폴더를 VS Code로 열어 터미널에서 실행합니다.
 
 ```powershell
 .\setup.ps1
 ```
 
-Git과 Node.js 설치, 저장소 연결, 소스 받기(`front/` 포함), 모듈 설치, VS Code 확장 추가까지 차례로 진행합니다. 화면 안내에 따라 입력하고, GitHub 계정은 `amdg-kang`, 저장소 이름은 `aws`를 입력합니다. 중간에 멈추면 안내대로 해결한 뒤 다시 실행하면 됩니다.
+Git과 Node.js 설치, 저장소 연결, 소스 받기(`front/` 포함), 모듈 설치, VS Code 확장 추가까지 차례로 진행합니다. 화면 안내에 따라 입력하고, GitHub 계정은 `amdg-kang`, 저장소 이름은 `hair-log`를 입력합니다. 중간에 멈추면 안내대로 해결한 뒤 다시 실행하면 됩니다.
 
 "스크립트를 실행할 수 없습니다"라는 오류가 나면 아래 명령을 한 번 실행한 뒤 다시 시도합니다.
 
@@ -34,10 +34,10 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 Unblock-File .\setup.ps1
 ```
 
-`setup.ps1` 없이 하려면 Git과 Node.js를 직접 설치하고 저장소를 받은 뒤 `workspace_aws` 폴더를 VS Code로 엽니다.
+`setup.ps1` 없이 하려면 Git과 Node.js를 직접 설치하고 저장소를 받은 뒤 `hair-log` 폴더를 VS Code로 엽니다.
 
 ```powershell
-git clone --recurse-submodules https://github.com/amdg-kang/aws.git workspace_aws
+git clone --recurse-submodules https://github.com/amdg-kang/hair-log.git
 ```
 
 어느 방법이든 VS Code에서는 루트 폴더를 엽니다. `front` 폴더만 따로 열면 워크스페이스 설정이 적용되지 않습니다.
@@ -84,11 +84,11 @@ Add-Content -LiteralPath "$env:SystemRoot\System32\drivers\etc\hosts" -Encoding 
 ## 폴더 구조
 
 ```
-workspace_aws/
+hair-log/
 ├─ README.md             이 문서
 ├─ start-hair-log.ps1    로컬 실행
-├─ front/                프론트 (React + Vite + TypeScript) — 별도 저장소 aws-front
-├─ back/                 백엔드 (아직 없음) — 별도 저장소 aws-back
+├─ front/                프론트 (React + Vite + TypeScript) — 별도 저장소 hair-log-front
+├─ back/                 백엔드 (아직 없음) — 별도 저장소 hair-log-back
 ├─ setup.ps1             PC 초기 설정 (저장소에 올리지 않음)
 │
 ├─ .claude/              AI(Claude Code) 작업 지침과 공용 설정
@@ -103,23 +103,23 @@ workspace_aws/
 
 저장소는 세 개입니다. 프론트와 백엔드를 따로 배포하고 권한도 따로 주기 위해 나눴습니다.
 
-| 저장소                                              | 위치     | 담는 것                     |
-| --------------------------------------------------- | -------- | --------------------------- |
-| [aws](https://github.com/amdg-kang/aws)             | 루트     | 스크립트, 지침, 편집기 설정 |
-| [aws-front](https://github.com/amdg-kang/aws-front) | `front/` | 프론트 소스                 |
-| [aws-back](https://github.com/amdg-kang/aws-back)   | `back/`  | 백엔드 소스 (아직 없음)     |
+| 저장소                                                        | 위치     | 담는 것                     |
+| ------------------------------------------------------------- | -------- | --------------------------- |
+| [hair-log](https://github.com/amdg-kang/hair-log)             | 루트     | 스크립트, 지침, 편집기 설정 |
+| [hair-log-front](https://github.com/amdg-kang/hair-log-front) | `front/` | 프론트 소스                 |
+| [hair-log-back](https://github.com/amdg-kang/hair-log-back)   | `back/`  | 백엔드 소스 (아직 없음)     |
 
 `front/`를 고쳤다면 커밋을 두 번 합니다. 순서를 지켜주세요.
 
 ```powershell
-# 1. front 저장소에 커밋하고 올린다 (aws-front 로 올라감)
+# 1. front 저장소에 커밋하고 올린다 (hair-log-front 로 올라감)
 cd front
 git status                 # 브랜치가 main 인지 확인
 git add .
 git commit -m "변경 내용"
 git push
 
-# 2. 루트로 돌아와 "front 가 새 커밋을 가리킨다"를 기록한다 (aws 로 올라감)
+# 2. 루트로 돌아와 "front 가 새 커밋을 가리킨다"를 기록한다 (hair-log 로 올라감)
 cd ..
 git add front
 git commit -m "front 최신 반영"

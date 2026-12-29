@@ -1,33 +1,33 @@
-# AWS 워크스페이스 작업 지침
+# HAIR LOG 워크스페이스 작업 지침
 
 이 저장소에서 작업하는 모든 사람과 AI가 따르는 공통 규칙이다.
 프로젝트별 규칙은 각 폴더의 `CLAUDE.md`에 있다. (`front/CLAUDE.md`)
 
 ## 구조
 
-저장소는 세 개다. `aws`가 워크스페이스이고, `front/`와 `back/`은 별도 저장소를 가리키는 git 서브모듈이다.
+저장소는 세 개다. `hair-log`가 워크스페이스이고, `front/`와 `back/`은 별도 저장소를 가리키는 git 서브모듈이다.
 
-| 저장소      | 위치     | 담는 것                                                     |
-| ----------- | -------- | ----------------------------------------------------------- |
-| `aws`       | 루트     | 스크립트, 지침, 편집기 설정, `front`·`back`이 가리키는 커밋 |
-| `aws-front` | `front/` | 프론트 소스                                                 |
-| `aws-back`  | `back/`  | 백엔드 소스 (아직 없음)                                     |
+| 저장소           | 위치     | 담는 것                                                     |
+| ---------------- | -------- | ----------------------------------------------------------- |
+| `hair-log`       | 루트     | 스크립트, 지침, 편집기 설정, `front`·`back`이 가리키는 커밋 |
+| `hair-log-front` | `front/` | 프론트 소스                                                 |
+| `hair-log-back`  | `back/`  | 백엔드 소스 (아직 없음)                                     |
 
 나눈 이유는 세 가지다. 프론트와 백엔드를 따로 배포하고, 버전과 릴리스 이력을 따로 관리하고, 담당자에게 해당 저장소 권한만 줄 수 있어야 한다.
 
 ```
 <루트>/
-├─ README.md        처음 받은 사람이 읽는 안내
-├─ start-aws.ps1    로컬 실행 (매일 쓰므로 루트에 둔다)
-├─ front/           React + Vite + TypeScript 프론트 (서브모듈 → aws-front)
-├─ back/            백엔드 (서브모듈 → aws-back, 아직 없음)
-├─ setup.ps1        PC 초기 설정 (저장소에 올리지 않는다)
-├─ .claude/         이 지침, Claude Code 공용 설정과 훅
-├─ .vscode/         편집기 설정, 추천 확장
+├─ README.md             처음 받은 사람이 읽는 안내
+├─ start-hair-log.ps1    로컬 실행 (매일 쓰므로 루트에 둔다)
+├─ front/                React + Vite + TypeScript 프론트 (서브모듈 → hair-log-front)
+├─ back/                 백엔드 (서브모듈 → hair-log-back, 아직 없음)
+├─ setup.ps1             PC 초기 설정 (저장소에 올리지 않는다)
+├─ .claude/              이 지침, Claude Code 공용 설정과 훅
+├─ .vscode/              편집기 설정, 추천 확장
 └─ .editorconfig / .gitattributes / .gitignore
 ```
 
-- 루트에는 `README.md`, `start-aws.ps1`, `setup.ps1`, `front/`, `back/` 외의 일반 파일을 만들지 않는다. 루트가 복잡해지지 않게 하기 위한 규칙이다.
+- 루트에는 `README.md`, `start-hair-log.ps1`, `setup.ps1`, `front/`, `back/` 외의 일반 파일을 만들지 않는다. 루트가 복잡해지지 않게 하기 위한 규칙이다.
 - 도구가 루트에서만 읽는 설정 파일(점으로 시작하는 파일)만 예외다.
 
 ## 규칙은 이 저장소에 기록한다
@@ -92,11 +92,11 @@
 
 ## Git
 
-- 저장소: `https://github.com/amdg-kang/aws.git`, `aws-front.git`, `aws-back.git`. 기본 브랜치는 모두 `main`
+- 저장소: `https://github.com/amdg-kang/hair-log.git`, `hair-log-front.git`, `hair-log-back.git`. 기본 브랜치는 모두 `main`
 - 커밋과 push는 사용자가 요청할 때만 한다.
-- `front/`, `back/` 안의 변경은 **그 폴더에서** 커밋하고 push한다. 그러면 `aws-front`, `aws-back`으로 올라간다.
-- 서브모듈을 push한 뒤에는 루트에서 `git add front`(또는 `back`)로 가리키는 커밋을 갱신해 `aws`에도 커밋한다. 빼먹으면 다른 PC는 예전 버전을 받는다.
-- 순서는 항상 서브모듈 먼저, `aws` 나중이다. 반대로 하면 `aws`가 아직 올라가지 않은 커밋을 가리켜 다른 PC에서 받을 수 없다.
+- `front/`, `back/` 안의 변경은 **그 폴더에서** 커밋하고 push한다. 그러면 `hair-log-front`, `hair-log-back`으로 올라간다.
+- 서브모듈을 push한 뒤에는 루트에서 `git add front`(또는 `back`)로 가리키는 커밋을 갱신해 `hair-log`에도 커밋한다. 빼먹으면 다른 PC는 예전 버전을 받는다.
+- 순서는 항상 서브모듈 먼저, `hair-log` 나중이다. 반대로 하면 `hair-log`가 아직 올라가지 않은 커밋을 가리켜 다른 PC에서 받을 수 없다.
 - 서브모듈에서 작업하기 전에 `git status`로 브랜치가 `main`인지 확인한다. 서브모듈은 브랜치가 아닌 특정 커밋 상태(detached HEAD)로 받아질 수 있다.
 - `.gitattributes`와 `.gitignore`는 저장소마다 따로 적용된다. 루트의 것은 서브모듈 안에 적용되지 않으므로 서브모듈에도 둔다.
 - 커밋 메시지는 한국어로 쓴다.

@@ -1,5 +1,5 @@
 # Git에 올리지 않을 파일 목록
-# 이 저장소(aws)에만 적용된다. front/, back/은 별도 저장소라서 각자 .gitignore를 둔다.
+# 이 저장소(hair-log)에만 적용된다. front/, back/은 별도 저장소라서 각자 .gitignore를 둔다.
 
 # Claude Code 개인 설정 (PC별, 공유하지 않음)
 .claude/settings.local.json
